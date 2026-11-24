@@ -6,6 +6,7 @@ import { catalogGet } from '../../api/catalog'
 import type { CatalogPage, CatalogService } from '../../api/catalog'
 import {
   getAdminCandidates,
+  updateCandidateStatus,
   advanceCandidate,
   createCandidate,
   provisionStaff,
@@ -31,7 +32,6 @@ export default function AdminCandidates() {
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [evaluationFilter, setEvaluationFilter] = useState<'pending' | 'ranked'>('pending')
   const [services, setServices] = useState<CatalogService[]>([])
   const [catalogError, setCatalogError] = useState('')
   const [error, setError] = useState('')
@@ -69,9 +69,21 @@ export default function AdminCandidates() {
   )
 
   const updateCandidate = async (draft: Candidate) => {
+    if ((draft.status as string) === 'REJECTED') {
+      await updateCandidateStatus(draft.id, 'REJECTED', draft.note)
+      setCandidates((current) => current.filter((item) => item.id !== draft.id))
+      setSelectedCandidate(null)
+      return
+    }
     const candidate = await advanceCandidate(draft)
     setCandidates((current) => current.map((item) => (item.id === candidate.id ? candidate : item)))
     setSelectedCandidate((current) => (current && current.id === candidate.id ? candidate : current))
+  }
+
+  const rejectCandidate = async (id: string, note?: string) => {
+    await updateCandidateStatus(id, 'REJECTED', note)
+    setCandidates((current) => current.filter((item) => item.id !== id))
+    setSelectedCandidate((current) => (current && current.id === id ? null : current))
   }
 
   const addCandidate = async (draft: Candidate) => {
@@ -106,8 +118,9 @@ export default function AdminCandidates() {
   const createStaffAccount = async (password: string, rank: string, avatar: string) => {
     if (!selectedCandidate) return
     const saved = await provisionStaff(selectedCandidate.id, password, rank, avatar)
-    setCandidates((current) => current.map((item) => (item.id === saved.id ? saved : item)))
-    setSelectedCandidate(saved)
+    await updateCandidateStatus(saved.id, 'APPROVED').catch(() => saved)
+    setCandidates((current) => current.filter((item) => item.id !== saved.id))
+    setSelectedCandidate(null)
   }
 
   return (
@@ -167,14 +180,21 @@ export default function AdminCandidates() {
       <div className="grid gap-5 xl:grid-cols-4">
         {candidateStatuses.map((status, index) => {
           const columnCandidates = filteredCandidates.filter((candidate) => {
+            if (
+              candidate.staffId ||
+              (candidate.status as string) === 'APPROVED' ||
+              candidate.subStatus === 'APPROVED' ||
+              (candidate.status as string) === 'REJECTED' ||
+              candidate.subStatus === 'REJECTED' ||
+              candidate.subStatus === 'Đã từ chối'
+            ) {
+              return false
+            }
             if (status.id === 'PENDING') {
               return candidate.status === 'PENDING' || (candidate.status as string) === 'APPLIED'
             }
             return candidate.status === status.id
           })
-          const visibleCandidates = status.id === 'EVALUATION'
-            ? columnCandidates.filter(candidate => evaluationFilter === 'ranked' ? !!candidate.staffId : !candidate.staffId)
-            : columnCandidates
 
           return (
             <section key={status.id} className={`min-h-[420px] rounded-xl border p-4 ${columnStyles[status.id]}`}>
@@ -186,31 +206,12 @@ export default function AdminCandidates() {
                   <h2 className="mt-1 text-lg font-bold uppercase text-slate-900">{status.label}</h2>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${badgeStyles[status.id]}`}>
-                  {visibleCandidates.length}
+                  {columnCandidates.length}
                 </span>
               </div>
 
-              {status.id === 'EVALUATION' && (
-                <div role="group" aria-label="Lọc trạng thái xếp hạng" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border border-orange-200 bg-white/70 p-1">
-                  {([
-                    { value: 'pending', label: 'Chờ xếp hạng', count: columnCandidates.filter(candidate => !candidate.staffId).length },
-                    { value: 'ranked', label: 'Đã xếp hạng', count: columnCandidates.filter(candidate => !!candidate.staffId).length },
-                  ] as const).map(filter => (
-                    <button
-                      key={filter.value}
-                      type="button"
-                      aria-pressed={evaluationFilter === filter.value}
-                      onClick={() => setEvaluationFilter(filter.value)}
-                      className={`rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${evaluationFilter === filter.value ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 hover:bg-orange-50 hover:text-orange-800'}`}
-                    >
-                      {filter.label} ({filter.count})
-                    </button>
-                  ))}
-                </div>
-              )}
-
               <div className="space-y-3">
-                {visibleCandidates.map((candidate) => (
+                {columnCandidates.map((candidate) => (
                   <div
                     key={candidate.id}
                     onClick={() => setSelectedCandidate(candidate)}
@@ -244,7 +245,7 @@ export default function AdminCandidates() {
                       Đăng ký: {candidate.registeredAt || 'Vừa xong'}
                     </p>
 
-                    {/* Quick stage transition actions for Stage 1 */}
+                    {/* Quick stage transition action for Stage 1 */}
                     {status.id === 'PENDING' && (
                       <div
                         className="mt-3 flex gap-2 border-t border-slate-100 pt-2.5"
@@ -254,15 +255,11 @@ export default function AdminCandidates() {
                           type="button"
                           onClick={async (e) => {
                             e.stopPropagation()
-                            await updateCandidate({
-                              ...candidate,
-                              status: 'ONBOARDING',
-                              subStatus: 'Hẹn phỏng vấn',
-                            })
+                            await rejectCandidate(candidate.id, candidate.note)
                           }}
-                          className="flex-1 rounded-md border border-blue-600 bg-blue-50 py-1.5 text-center text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-semibold text-red-600 transition hover:bg-red-100"
                         >
-                          📅 Phỏng vấn
+                          Từ chối
                         </button>
                         <button
                           type="button"
@@ -274,7 +271,7 @@ export default function AdminCandidates() {
                               subStatus: 'Đã duyệt hồ sơ',
                             })
                           }}
-                          className="flex-1 rounded-md bg-emerald-600 py-1.5 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                          className="flex-1 rounded-md bg-emerald-600 py-2 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
                         >
                           ✓ Duyệt hồ sơ
                         </button>
@@ -284,11 +281,9 @@ export default function AdminCandidates() {
                 ))}
               </div>
 
-              {visibleCandidates.length === 0 && (
+              {columnCandidates.length === 0 && (
                 <p className="mt-4 rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-500">
-                  {status.id === 'EVALUATION'
-                    ? evaluationFilter === 'pending' ? 'Chưa có ứng viên chờ xếp hạng' : 'Chưa có ứng viên đã xếp hạng'
-                    : 'Chưa có ứng viên'}
+                  Chưa có ứng viên
                 </p>
               )}
             </section>
@@ -302,6 +297,7 @@ export default function AdminCandidates() {
           onClose={() => setSelectedCandidate(null)}
           onUpdate={updateCandidate}
           onProvision={createStaffAccount}
+          onReject={(note) => rejectCandidate(selectedCandidate.id, note)}
         />
       )}
 

@@ -39,7 +39,15 @@ export const candidateView = (item: CandidateBackendResponse): Candidate => {
 
   // Normalization: APPLIED status is mapped to PENDING for the stage workflow
   const rawStatus = (item.status as string) || 'PENDING'
-  const status = rawStatus === 'APPLIED' ? 'PENDING' : (rawStatus as Candidate['status'])
+  const isRejected =
+    rawStatus === 'REJECTED' ||
+    item.subStatus === 'Đã từ chối' ||
+    item.subStatus === 'REJECTED'
+  const status = isRejected
+    ? ('REJECTED' as Candidate['status'])
+    : rawStatus === 'APPLIED'
+      ? 'PENDING'
+      : (rawStatus as Candidate['status'])
 
   return {
     ...item,

@@ -7,7 +7,7 @@ export default function StaffProvisionDialog({ close, saved }: { close: () => vo
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if(busy)return
     const values = Object.fromEntries(new FormData(event.currentTarget)); setBusy(true); setError('')
-    try { if (!avatar) throw new Error('Vui lòng chọn ảnh chân dung rõ mặt của nhân viên.'); await adminRequest('identity','/admin/staff','POST',{...values,avatar,experienceYears:Number(values.experienceYears||0)}); saved(); close() }
+    try { const avatarToSubmit = avatar.trim() || 'https://ui-avatars.com/api/?name=Staff&background=random'; await adminRequest('identity','/admin/staff','POST',{...values,avatar:avatarToSubmit,experienceYears:Number(values.experienceYears||0)}); saved(); close() }
     catch(cause) { setError(cause instanceof Error ? cause.message : 'Chưa cấp được tài khoản.') }
     finally { setBusy(false) }
   }
