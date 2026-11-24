@@ -93,7 +93,7 @@ export const submitApplication = async (
 
     return {
       success: true,
-      message: 'Đăng ký thành công! CleanMaster sẽ liên hệ với bạn trong vòng 24h để hẹn lịch phỏng vấn.',
+      message: 'Đăng ký thành công! CleanMaster sẽ liên hệ với bạn trong vòng 24h để hẹn lịch phỏng vấn. Nếu hồ sơ được duyệt và cấp tài khoản, thông tin đăng nhập sẽ được gửi đến email bạn đã đăng ký.',
       data: response ? candidateView(response) : undefined,
     }
   } catch (error) {
