@@ -314,7 +314,7 @@ export function TrainingForm({ onSave, onReject }: TrainingFormProps) {
 
 type RankingFormProps = {
   candidate: Candidate
-  onProvision: (password: string, rank: string, avatar: string) => Promise<void>
+  onProvision: (rank: string, avatar: string) => Promise<void>
   onReject?: (note?: string) => Promise<void>
 }
 const getSuggestedRank = (score?: number) => {
@@ -323,14 +323,6 @@ const getSuggestedRank = (score?: number) => {
     if (score >= 70) return 'STANDARD'
   }
   return 'INTERN'
-}
-const generateRandomStaffPassword = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789'
-  let randomPart = ''
-  for (let i = 0; i < 6; i++) {
-    randomPart += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return `Clean${randomPart}`
 }
 export function RankingForm({ candidate, onProvision, onReject }: RankingFormProps) {
   const rawScore = candidate.trainingScore ?? (candidate as Candidate & { score?: number }).score
@@ -346,9 +338,8 @@ export function RankingForm({ candidate, onProvision, onReject }: RankingFormPro
       submitLabel="Duyệt và tạo tài khoản nhân viên"
       onReject={onReject ? () => onReject(candidate.trainingNotes) : undefined}
       onSubmit={async () => {
-        const generatedPassword = generateRandomStaffPassword()
         const avatarToSubmit = avatar.trim() || 'https://ui-avatars.com/api/?name=Staff&background=random'
-        await onProvision(generatedPassword, rank, avatarToSubmit)
+        await onProvision(rank, avatarToSubmit)
       }}
     >
       <div className="rounded-xl bg-slate-100 p-4 text-sm">
@@ -356,7 +347,7 @@ export function RankingForm({ candidate, onProvision, onReject }: RankingFormPro
         <p className="mt-2 text-slate-700">Nhận xét: {candidate.trainingNotes || 'Chưa có nhận xét'}</p>
       </div>
       <p className="text-sm text-slate-600">
-        Tài khoản đăng nhập: <strong>{candidate.email}</strong>. Hệ thống sẽ tự động khởi tạo mật khẩu ngẫu nhiên và gửi thông tin đăng nhập qua email sau khi duyệt.
+        Khi cấp tài khoản, hệ thống sẽ tự động khởi tạo mật khẩu và gửi thông tin đăng nhập đến <strong>{candidate.email}</strong>.
       </p>
       <AvatarPicker value={avatar} onChange={setAvatar} staff />
       <label className={labelClassName}>

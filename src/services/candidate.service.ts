@@ -149,13 +149,12 @@ export const advanceCandidate = async (candidate: Candidate): Promise<Candidate>
  */
 export const provisionStaff = async (
   id: string,
-  password: string,
   rank: string,
   avatar: string
 ): Promise<Candidate> => {
   const result = await http.post<CandidateBackendResponse>(
     `/identity/admin/candidates/${id}/staff-account`,
-    { password, rank, avatar }
+    { rank, avatar }
   )
   window.dispatchEvent(new Event('admin-data-changed'))
   return candidateView(result)
