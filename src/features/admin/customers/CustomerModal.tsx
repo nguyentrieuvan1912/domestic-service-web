@@ -23,10 +23,18 @@ export default function CustomerModal({
   onClose,
   onSaveCustomer,
 }: CustomerModalProps) {
-  const [draft, setDraft] = useState<Customer>(() => ({ ...customer }))
+  const [draft, setDraft] = useState<Customer>(() => ({
+    ...customer,
+    totalBookings: customer.totalBookings ?? 0,
+    totalSpent: customer.totalSpent ?? 0,
+    recentBookings: Array.isArray(customer.recentBookings)
+      ? customer.recentBookings
+      : [],
+  }))
   const [activeTab, setActiveTab] = useState<ModalTab>('overview')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const recentBookings = draft.recentBookings ?? []
 
   const handleStatusChange = (status: CustomerStatus) => {
     setDraft((prev) => ({
@@ -112,7 +120,7 @@ export default function CustomerModal({
                 : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
-            Lịch sử Booking ({draft.recentBookings.length})
+            Lịch sử Booking ({recentBookings.length})
           </button>
         </div>
 
@@ -140,7 +148,7 @@ export default function CustomerModal({
                       Tổng chi tiêu tích lũy
                     </p>
                     <p className="mt-2 text-2xl font-extrabold text-emerald-800">
-                      {draft.totalSpent === null ? 'Chưa có dữ liệu' : `${new Intl.NumberFormat('vi-VN').format(draft.totalSpent)}đ`}
+                      {new Intl.NumberFormat('vi-VN').format(draft.totalSpent ?? 0)}đ
                     </p>
                     <p className="mt-1 text-xs text-emerald-600">Đã thanh toán trên hệ thống</p>
                   </div>
@@ -240,7 +248,7 @@ export default function CustomerModal({
             {activeTab === 'history' && (
               <section className="space-y-4">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-2">
-                  Danh sách đơn hàng gần đây ({draft.recentBookings.length})
+                  Danh sách đơn hàng gần đây ({recentBookings.length})
                 </h3>
 
                 <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -255,7 +263,7 @@ export default function CustomerModal({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {draft.recentBookings.map((item) => (
+                      {recentBookings.map((item) => (
                         <tr key={item.id} className="hover:bg-slate-50">
                           <td className="px-4 py-3 font-bold text-slate-900">{item.id}</td>
                           <td className="px-4 py-3 font-medium text-slate-700">{item.serviceName}</td>
@@ -265,12 +273,16 @@ export default function CustomerModal({
                           </td>
                           <td className="px-4 py-3 text-right whitespace-nowrap">
                             <span
-                              className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                                 item.status === 'Hoàn thành'
-                                  ? 'bg-emerald-50 text-emerald-700'
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                                   : item.status === 'Đã hủy'
-                                  ? 'bg-rose-50 text-rose-700'
-                                  : 'bg-amber-50 text-amber-700'
+                                  ? 'border-rose-200 bg-rose-50 text-rose-700'
+                                  : item.status === 'Đang thực hiện'
+                                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                                  : item.status === 'Đã có Staff'
+                                  ? 'border-blue-200 bg-blue-50 text-blue-700'
+                                  : 'border-amber-200 bg-amber-50 text-amber-700'
                               }`}
                             >
                               {item.status}
@@ -280,7 +292,7 @@ export default function CustomerModal({
                       ))}
                     </tbody>
                   </table>
-                  {draft.recentBookings.length === 0 && (
+                  {recentBookings.length === 0 && (
                     <div className="p-6 text-center text-slate-400">
                       Chưa có lịch sử đơn hàng.
                     </div>

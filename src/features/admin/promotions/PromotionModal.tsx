@@ -49,8 +49,36 @@ export default function PromotionModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (saving) return
-    setSaving(true); setError('')
-    try { await onSavePromotion(draft) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Chưa lưu được dữ liệu.') } finally { setSaving(false) }
+
+    if (!draft.code.trim()) {
+      setError('Vui lòng nhập mã khuyến mãi.')
+      return
+    }
+    if (draft.validFrom && draft.validTo && draft.validTo < draft.validFrom) {
+      setError('Ngày kết thúc không được nhỏ hơn Ngày bắt đầu.')
+      return
+    }
+    if (
+      draft.discountType === 'PERCENT' &&
+      (draft.discountValue <= 0 || draft.discountValue > 100)
+    ) {
+      setError('Tỷ lệ giảm theo phần trăm phải nằm trong khoảng từ 1% đến 100%.')
+      return
+    }
+    if (draft.discountType === 'FIXED' && draft.discountValue <= 0) {
+      setError('Số tiền giảm cố định phải lớn hơn 0 VNĐ.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+    try {
+      await onSavePromotion(draft)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Chưa lưu được dữ liệu.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
