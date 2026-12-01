@@ -195,7 +195,7 @@ export default function CommunityModerationPanel() {
         // Confirmation uses server-side provider metadata, including on a lost upload response.
         const response = await fetch(ticket.uploadUrl, { method: 'POST', body: form, signal: AbortSignal.timeout(120000) }).catch(() => undefined)
         try { uploaded.current.set(file, await adminRequest<Media>('identity', '/community/media/' + ticket.id + '/complete', 'POST')) }
-        catch (cause) { if (response?.status === 403) throw new Error('Cloudinary từ chối tải tệp (403). Kiểm tra quyền Upload/Create của API Key.'); throw cause }
+        catch (cause) { if (response?.status === 403) throw new Error('Cloudinary từ chối tải tệp (403). Kiểm tra quyền Upload/Create của API Key.', { cause }); throw cause }
       }
       mediaIds.push(uploaded.current.get(file)!.id)
     }
