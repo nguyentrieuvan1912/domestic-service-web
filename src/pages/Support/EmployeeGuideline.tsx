@@ -53,7 +53,7 @@ const guideSteps = [
     summary: 'Cập nhật đúng trạng thái ca và trao đổi an toàn ngay trong ứng dụng.',
     details: [
       'Cập nhật tuần tự: Đã nhận ca → Đang di chuyển → Đang thực hiện → Hoàn thành.',
-      'Liên hệ khách hàng qua Chat hoặc Gọi thoại/Video tích hợp (LiveKit) mà không cần lộ số điện thoại cá nhân.',
+      'Nhắn tin hoặc gọi thoại cho khách hàng ngay trong đơn mà không cần chia sẻ số điện thoại cá nhân.',
       'Chụp ảnh minh chứng trước/sau khi hoàn thành theo hướng dẫn dịch vụ để bảo vệ quyền lợi hai bên.',
     ],
   },

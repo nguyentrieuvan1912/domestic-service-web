@@ -3,6 +3,7 @@ import type { BackendBooking } from './operations'
 import { getStaff, getCustomers } from './identity'
 
 export interface FinanceReportRecord {
+  actorRole?: "CUSTOMER" | "STAFF"
   kind: 'REVENUE' | 'PAYOUT' | 'REFUND' | 'FEE'; id: number; bookingId: number | null; actorId: number; amount: number;
   status: string; effectiveAt: string; method: string; reference: string; description: string;
   serviceAmount?: number; staffAmount?: number; tipAmount?: number

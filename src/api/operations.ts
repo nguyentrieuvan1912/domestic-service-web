@@ -98,8 +98,8 @@ function calendarInstant(value: string) {
   return new Date(instant).toISOString()
 }
 export async function getAdminTransactions(): Promise<Transaction[]> {
-  const [records, staff, customers] = await Promise.all([adminRequest<(Omit<Transaction, 'actorName' | 'actorPhone' | 'bookingId'> & { actorId: number; bookingId: number | null })[]>('finance', '/admin/transactions'), getStaff(), adminRequest<{ id: number; fullName: string; phone: string }[]>('identity', '/admin/customers')])
-  return records.map(x => { const actor = x.type === 'PAYOUT' ? staff.find(s => s.id === String(x.actorId)) : customers.find(c => c.id === x.actorId); return { ...x, bookingId: x.bookingId == null ? '' : String(x.bookingId), actorName: actor?.fullName || '', actorPhone: actor?.phone || '', createdAt: dateTime(x.createdAt) } })
+  const [records, staff, customers] = await Promise.all([adminRequest<(Omit<Transaction, 'actorName' | 'actorPhone' | 'bookingId'> & { actorId: number; actorRole?: 'CUSTOMER' | 'STAFF'; bookingId: number | null })[]>('finance', '/admin/transactions'), getStaff(), adminRequest<{ id: number; fullName: string; phone: string }[]>('identity', '/admin/customers')])
+  return records.map(x => { const actor = x.type === 'PAYOUT' && x.actorRole !== 'CUSTOMER' ? staff.find(s => s.id === String(x.actorId)) : customers.find(c => c.id === x.actorId); return { ...x, bookingId: x.bookingId == null ? '' : String(x.bookingId), actorName: actor?.fullName || '', actorPhone: actor?.phone || '', createdAt: dateTime(x.createdAt) } })
 }
 export const saveTransactionNote = (item: Transaction) => adminRequest('finance', '/admin/transactions/' + item.type + '/' + item.id.split('-').at(-1), 'PATCH', { status: item.status, description: item.description || '' })
 export function exportCsv(filename: string, rows: (string | number)[][]) {

@@ -87,7 +87,7 @@ export default function StaffModal({ period='CURRENT',
   const [selectedBonuses, setSelectedBonuses] = useState<{ [key: string]: boolean }>({
     tripsBonus: (draft.totalTrips || 0) >= 150,
     incomeBonus: (draft.income || 0) >= 20000000,
-    ratingBonus: (draft.averageRating || 0) >= 4.9,
+    ratingBonus: draft.initialRating == null && (draft.averageRating || 0) >= 4.9,
   })
   const [rewardSavedMessage, setRewardSavedMessage] = useState<string | null>(null)
 
@@ -427,12 +427,12 @@ export default function StaffModal({ period='CURRENT',
 
                   <div className="rounded-xl border border-slate-200 bg-amber-50/50 p-4 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-                      Đánh giá trung bình
+                      {draft.initialRating != null ? 'Điểm ban đầu' : 'Đánh giá trung bình'}
                     </p>
                     <p className="mt-2 text-2xl font-extrabold text-amber-800">
-                      ★ {draft.averageRating.toFixed(1)} / 5.0
+                      ★ {(draft.initialRating ?? draft.averageRating).toFixed(1)} / 5.0
                     </p>
-                    <p className="mt-1 text-xs text-amber-600">Dựa trên phản hồi người dùng</p>
+                    <p className="mt-1 text-xs text-amber-600">{draft.initialRating != null ? 'Dùng để xếp hạng khi chưa có đánh giá' : 'Dựa trên phản hồi người dùng'}</p>
                   </div>
 
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm">

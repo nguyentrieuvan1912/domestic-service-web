@@ -30,6 +30,7 @@ export interface Staff {
   joinDate: string
   income: number
   averageRating: number
+  initialRating?: number
   totalTrips: number
   completedBookings: number
   cancelledBookings: number

@@ -5,7 +5,7 @@ import appStoreLogo from '../../assets/app-store.png'
 import googlePlayLogo from '../../assets/google-play.svg'
 import Reveal from '../../components/common/Reveal'
 
-const apkFilename = 'CleanMaster-demo-android-20261124.apk'
+const apkFilename = 'CleanMaster-demo-android-20261126-r6.apk'
 const apkUrl = `https://cleanmaster.site/downloads/${apkFilename}`
 const cardClassName = 'rounded-2xl border border-emerald-100 bg-white p-3 text-center shadow-sm sm:p-4'
 
@@ -51,7 +51,7 @@ function ApkCard() {
 const appHighlights = [
   'Trợ lý AI tư vấn 24/7 bằng Chat & Giọng nói',
   'Đặt lại nhanh với nhân viên yêu thích',
-  'Chat & Gọi Video trực tiếp trong đơn hàng',
+  'Nhắn tin & gọi thoại trong đơn hàng',
   'Quản lý lịch tuần & 30 khu vực TP.HCM cho Staff',
   'Ví điện tử & rút thu nhập tự động qua payOS',
   'Tùy biến giao diện Sáng / Tối & 6 màu nền',
@@ -70,7 +70,7 @@ export default function Download() {
             Tải ứng dụng CleanMaster cho Khách hàng & Đối tác.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-            Đặt lịch chăm sóc tổ ấm, trò chuyện cùng Trợ lý AI giọng nói, gọi video bảo mật và quản lý công việc chỉ trên một ứng dụng duy nhất.
+            Đặt lịch chăm sóc tổ ấm, trò chuyện cùng Trợ lý AI giọng nói, gọi thoại trong đơn và quản lý công việc trên cùng một ứng dụng.
           </p>
 
           <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
@@ -130,7 +130,7 @@ export default function Download() {
                   <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3">
                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-xs font-black text-sky-700">☎</span>
                     <div>
-                      <p className="text-xs font-extrabold text-slate-800">Chat & Gọi Video</p>
+                      <p className="text-xs font-extrabold text-slate-800">Nhắn tin & gọi thoại</p>
                       <p className="text-[10px] text-slate-500">An toàn ngay trong đơn</p>
                     </div>
                   </div>
