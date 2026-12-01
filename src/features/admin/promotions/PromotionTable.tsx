@@ -1,3 +1,4 @@
+import { useAdminToast } from '../../../components/admin/AdminToast'
 import type { Promotion } from '../../../data/mockAdminPromotions'
 import {
   promotionStatusLabels,
@@ -19,29 +20,50 @@ export default function PromotionTable({
   promotions,
   onEditPromotion,
 }: PromotionTableProps) {
+  const toast = useAdminToast()
+
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      toast.success(`Đã sao chép mã voucher "${code}".`)
+    } catch {
+      toast.error('Không thể sao chép mã tự động. Vui lòng bôi đen để sao chép.')
+    }
+  }
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="bg-slate-50/80 text-xs uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-200">
+        <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
           <tr>
-            <th className="px-4 py-3.5 min-w-[220px]">Mã Code / Mô tả</th>
-            <th className="px-4 py-3.5 whitespace-nowrap">Mức giảm</th>
-            <th className="px-4 py-3.5 whitespace-nowrap">Thời gian áp dụng</th>
-            <th className="px-4 py-3.5 whitespace-nowrap">Đã dùng / Tối đa</th>
-            <th className="px-4 py-3.5 whitespace-nowrap">Trạng thái</th>
-            <th className="px-4 py-3.5 text-right whitespace-nowrap w-24">Thao tác</th>
+            <th className="min-w-[240px] px-4 py-3.5">Mã Code / Mô tả</th>
+            <th className="whitespace-nowrap px-4 py-3.5">Mức giảm</th>
+            <th className="whitespace-nowrap px-4 py-3.5">Thời gian áp dụng</th>
+            <th className="whitespace-nowrap px-4 py-3.5">Đã dùng / Tối đa</th>
+            <th className="whitespace-nowrap px-4 py-3.5">Trạng thái</th>
+            <th className="w-24 whitespace-nowrap px-4 py-3.5 text-right">Thao tác</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {promotions.map((item) => (
             <tr key={item.id} className="transition hover:bg-slate-50/80">
               {/* Mã Code & Mô tả */}
-              <td className="px-4 py-3.5 min-w-[220px]">
+              <td className="min-w-[240px] px-4 py-3.5">
                 <div>
-                  <span className="inline-block font-mono font-bold tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md text-xs leading-none">
-                    {item.code}
-                  </span>
-                  <p className="mt-1.5 text-xs font-medium text-slate-600 leading-relaxed line-clamp-2 max-w-md">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-block rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-xs font-bold leading-none tracking-wider text-emerald-800">
+                      {item.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCode(item.code)}
+                      title={`Sao chép mã ${item.code}`}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                    >
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 max-w-md text-xs font-medium leading-relaxed text-slate-600">
                     {item.description}
                   </p>
                 </div>

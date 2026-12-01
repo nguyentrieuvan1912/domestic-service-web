@@ -1,4 +1,7 @@
+import AdminAiAssistant from '../components/admin/AdminAiAssistant'
 import AdminAvatar from '../components/admin/AdminAvatar'
+import AdminCommandPalette from '../components/admin/AdminCommandPalette'
+import AdminToastProvider from '../components/admin/AdminToast'
 import BrandLogo from '../components/common/BrandLogo'
 import { AdminInboxContext } from '../components/admin/AdminInboxContext'
 import AdminInbox, { InboxBell } from '../components/admin/AdminInbox'
@@ -107,7 +110,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <AdminInboxContext.Provider value={inbox.snapshot}><div className="flex h-dvh w-full overflow-hidden bg-slate-100 text-slate-900">
+    <AdminToastProvider><AdminInboxContext.Provider value={inbox.snapshot}><div className="flex h-dvh w-full overflow-hidden bg-slate-100 text-slate-900">
       {drawerOpen && <button type="button" tabIndex={-1} aria-label="Đóng menu quản trị" onClick={() => { setDrawerRoute(null); menuButtonRef.current?.focus() }} className="fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-sm md:hidden" />}
       <aside ref={sidebarRef} id="admin-navigation" aria-label="Menu quản trị" className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-950 text-slate-300 transition-[width,transform] duration-200 motion-reduce:transition-none md:visible md:static md:translate-x-0 ${drawerOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'} ${collapsed ? 'md:w-20' : 'md:w-64'}`}>
         <div className={`flex min-h-20 items-center gap-3 border-b border-slate-800 px-4 py-4 ${collapsed ? 'md:justify-center md:px-2' : ''}`}>
@@ -146,12 +149,16 @@ export default function AdminLayout() {
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button ref={menuButtonRef} type="button" onClick={() => setDrawerRoute(location.key)} aria-label="Mở menu quản trị" aria-controls="admin-navigation" aria-expanded={drawerOpen} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 md:hidden"><HamburgerIcon /></button>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold uppercase tracking-wider text-emerald-600">Cổng quản trị</p>
-              <p className="truncate text-sm font-bold text-slate-900 sm:hidden">{activeMenuTitle}</p>
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                <span className="uppercase tracking-wider text-emerald-600">Cổng quản trị</span>
+                <span>/</span>
+                <span className="truncate font-bold text-slate-700">{activeMenuTitle}</span>
+              </div>
               <p className="mt-0.5 hidden text-xs font-medium text-slate-500 sm:block">Quản trị nền tảng dịch vụ gia đình CleanMaster</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <AdminCommandPalette />
             <InboxBell unread={inbox.snapshot.unread} open={inbox.openInbox} />
             <AdminAvatar />
             <button
@@ -169,6 +176,7 @@ export default function AdminLayout() {
         </main>
       </div>
       <AdminInbox inbox={inbox} />
-    </div></AdminInboxContext.Provider>
+      <AdminAiAssistant />
+    </div></AdminInboxContext.Provider></AdminToastProvider>
   )
 }

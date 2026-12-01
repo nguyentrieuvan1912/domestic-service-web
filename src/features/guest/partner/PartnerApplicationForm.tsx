@@ -406,6 +406,11 @@ export default function PartnerApplicationForm() {
               'Gửi Hồ Sơ Đăng Ký'
             )}
           </button>
+          {errorMessage && (
+            <p role="alert" className="mt-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-center text-sm font-semibold text-red-600 animate-fade-in">
+              ⚠️ {errorMessage}
+            </p>
+          )}
         </div>
       </form>
     </div>

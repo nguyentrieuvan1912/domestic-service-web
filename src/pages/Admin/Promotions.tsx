@@ -1,12 +1,17 @@
+import { useMemo, useState } from 'react'
 import { getAdminPromotions, saveAdminPromotion } from '../../api/operations'
-import { useAdminResource } from '../../hooks/useAdminResource'
+import AdminPagination from '../../components/admin/AdminPagination'
+import { TableSkeleton } from '../../components/admin/AdminSkeleton'
+import { useAdminToast } from '../../components/admin/AdminToast'
 import ResourceStatus from '../../components/admin/ResourceStatus'
-import { useState } from 'react'
 import type { Promotion } from '../../data/mockAdminPromotions'
 import PromotionModal from '../../features/admin/promotions/PromotionModal'
 import PromotionTable from '../../features/admin/promotions/PromotionTable'
+import { useAdminResource } from '../../hooks/useAdminResource'
 
 type FilterTab = 'ALL' | 'ACTIVE' | 'SCHEDULED' | 'EXPIRED_DISABLED'
+
+const PAGE_SIZE = 12
 
 const filterTabs: { id: FilterTab; label: string }[] = [
   { id: 'ALL', label: 'Tất cả chương trình' },
@@ -16,38 +21,57 @@ const filterTabs: { id: FilterTab; label: string }[] = [
 ]
 
 export default function AdminPromotions() {
+  const toast = useAdminToast()
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL')
   const resource = useAdminResource(getAdminPromotions, [] as Promotion[])
   const { data: promotions, setData: setPromotions } = resource
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
 
-  const filteredPromotions = promotions.filter((item) => {
-    // Tab filter logic
-    let matchesTab = true
-    if (activeTab === 'ACTIVE') {
-      matchesTab = item.status === 'ACTIVE'
-    } else if (activeTab === 'SCHEDULED') {
-      matchesTab = item.status === 'SCHEDULED'
-    } else if (activeTab === 'EXPIRED_DISABLED') {
-      matchesTab = item.status === 'EXPIRED' || item.status === 'DISABLED'
-    }
+  const filteredPromotions = useMemo(() => {
+    return promotions.filter((item) => {
+      let matchesTab = true
+      if (activeTab === 'ACTIVE') {
+        matchesTab = item.status === 'ACTIVE'
+      } else if (activeTab === 'SCHEDULED') {
+        matchesTab = item.status === 'SCHEDULED'
+      } else if (activeTab === 'EXPIRED_DISABLED') {
+        matchesTab = item.status === 'EXPIRED' || item.status === 'DISABLED'
+      }
 
-    // Search query logic
-    const query = search.trim().toLowerCase()
-    const matchesSearch =
-      !query ||
-      (item.code ?? '').toLowerCase().includes(query) ||
-      (item.description ?? '').toLowerCase().includes(query)
+      const query = search.trim().toLowerCase()
+      const matchesSearch =
+        !query ||
+        (item.code ?? '').toLowerCase().includes(query) ||
+        (item.description ?? '').toLowerCase().includes(query)
 
-    return matchesTab && matchesSearch
-  })
+      return matchesTab && matchesSearch
+    })
+  }, [promotions, activeTab, search])
+
+  const totalPages = Math.max(1, Math.ceil(filteredPromotions.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const paginatedPromotions = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE
+    return filteredPromotions.slice(start, start + PAGE_SIZE)
+  }, [filteredPromotions, currentPage])
 
   const handleSavePromotion = async (saved: Promotion) => {
-    await saveAdminPromotion(saved)
-    const savedData = await getAdminPromotions(); setPromotions(savedData)
-    setIsModalOpen(false); setEditingPromotion(null)
+    try {
+      await saveAdminPromotion(saved)
+      const savedData = await getAdminPromotions()
+      setPromotions(savedData)
+      setIsModalOpen(false)
+      setEditingPromotion(null)
+      toast.success(`Đã lưu chương trình khuyến mãi "${saved.code}".`)
+    } catch (cause) {
+      const msg =
+        cause instanceof Error ? cause.message : 'Không thể lưu chương trình khuyến mãi.'
+      toast.error(msg)
+      throw cause
+    }
   }
 
   const handleOpenNewModal = () => {
@@ -67,23 +91,26 @@ export default function AdminPromotions() {
     if (tabId === 'SCHEDULED')
       return promotions.filter((p) => p.status === 'SCHEDULED').length
     if (tabId === 'EXPIRED_DISABLED')
-      return promotions.filter((p) => p.status === 'EXPIRED' || p.status === 'DISABLED').length
+      return promotions.filter(
+        (p) => p.status === 'EXPIRED' || p.status === 'DISABLED'
+      ).length
     return 0
   }
 
   return (
-    <div className="space-y-8">
-      <ResourceStatus {...resource} />
+    <div className="space-y-6">
+      {resource.error && <ResourceStatus {...resource} />}
+
       {/* Top Header Section */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-600">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
             Quản trị Tiếp thị & Chiêu thị
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Quản lý khuyến mãi
           </h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-slate-500">
             Tạo mã voucher giảm giá, thiết lập hạn sử dụng và theo dõi số lượt sử dụng của khách hàng.
           </p>
         </div>
@@ -91,7 +118,7 @@ export default function AdminPromotions() {
           <button
             type="button"
             onClick={handleOpenNewModal}
-            className="rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
           >
             + Tạo mã khuyến mãi
           </button>
@@ -99,7 +126,7 @@ export default function AdminPromotions() {
       </div>
 
       {/* Filter Tabs & Search Container */}
-      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
         <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           {/* Status Filter Tabs */}
           <div className="flex gap-1 overflow-x-auto">
@@ -110,7 +137,10 @@ export default function AdminPromotions() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    setActiveTab(tab.id)
+                    setPage(1)
+                  }}
                   className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
                     isActive
                       ? 'border-emerald-600 text-emerald-700'
@@ -138,7 +168,10 @@ export default function AdminPromotions() {
               <span className="sr-only">Tìm kiếm mã khuyến mãi</span>
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setPage(1)
+                }}
                 className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 placeholder="Tìm theo Mã code hoặc Mô tả..."
               />
@@ -146,11 +179,27 @@ export default function AdminPromotions() {
           </div>
         </div>
 
-        {/* Promotion Table */}
-        <PromotionTable
-          promotions={filteredPromotions}
-          onEditPromotion={handleOpenEditModal}
-        />
+        {/* Promotion Table or Skeleton */}
+        {resource.loading ? (
+          <div role="status" aria-label="Đang tải dữ liệu...">
+            <span className="sr-only">Đang tải dữ liệu...</span>
+            <TableSkeleton rows={6} columns={6} />
+          </div>
+        ) : (
+          <>
+            <PromotionTable
+              promotions={paginatedPromotions}
+              onEditPromotion={handleOpenEditModal}
+            />
+            <AdminPagination
+              page={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredPromotions.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+            />
+          </>
+        )}
       </section>
 
       {/* Slide-over Modal */}
@@ -165,3 +214,4 @@ export default function AdminPromotions() {
     </div>
   )
 }
+

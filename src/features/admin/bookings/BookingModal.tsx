@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { dateTime, getAdminBookingHistory, type BookingHistoryEntry } from '../../../api/operations'
 import BookingEvidencePanel from '../../../components/admin/BookingEvidencePanel'
-import { useEffect, useState } from 'react'
+import ConfirmDialog from '../../../components/admin/ConfirmDialog'
 import type { Booking } from '../../../data/mockAdminBookings'
 import {
   bookingStatusLabels,
@@ -28,6 +29,7 @@ export default function BookingModal({
 }: BookingModalProps) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
   const [history, setHistory] = useState<BookingHistoryEntry[]>([])
   const [historyError, setHistoryError] = useState('')
   useEffect(() => {
@@ -36,21 +38,23 @@ export default function BookingModal({
     return () => { active = false }
   }, [booking.id, booking.status, booking.staffWaitRound])
 
-  const handleCancelBooking = async () => {
+  const handleConfirmCancel = async (reason?: string) => {
     if (saving) return
-    if (
-      window.confirm(
-        `Bạn có chắc chắn muốn hủy đơn hàng ${booking.id} của khách hàng ${booking.customerName}?`
-      )
-    ) {
-      const updated: Booking = {
-        ...booking,
-        status: 'CANCELLED',
-        cancelReason: 'Đơn bị hủy trực tiếp bởi Quản trị viên hệ thống',
-        paymentStatus: booking.paymentStatus,
-      }
-      setSaving(true); setError('')
-      try { await onUpdateBooking(updated) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Chưa hủy được đơn.') } finally { setSaving(false) }
+    const updated: Booking = {
+      ...booking,
+      status: 'CANCELLED',
+      cancelReason: reason?.trim() || 'Đơn bị hủy bởi Quản trị viên hệ thống',
+      paymentStatus: booking.paymentStatus,
+    }
+    setSaving(true)
+    setError('')
+    try {
+      await onUpdateBooking(updated)
+      setConfirmCancelOpen(false)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Chưa hủy được đơn.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -285,8 +289,9 @@ export default function BookingModal({
           {booking.status !== 'COMPLETED' && booking.status !== 'CANCELLED' ? (
             <button
               type="button"
-              onClick={handleCancelBooking}
-              className="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 transition"
+              disabled={saving}
+              onClick={() => setConfirmCancelOpen(true)}
+              className="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 transition disabled:opacity-50"
             >
               Hủy đơn hàng
             </button>
@@ -303,6 +308,21 @@ export default function BookingModal({
           </button>
         </footer>
       </section>
+
+      <ConfirmDialog
+        open={confirmCancelOpen}
+        title={`Xác nhận hủy đơn hàng #${booking.bookingCode || booking.id}`}
+        description={`Đơn dịch vụ "${booking.serviceName}" của khách hàng ${booking.customerName} sẽ chuyển sang trạng thái Đã hủy.`}
+        confirmLabel="Xác nhận hủy đơn"
+        cancelLabel="Quay lại"
+        variant="danger"
+        requireReason
+        reasonLabel="Lý do hủy đơn hàng"
+        reasonPlaceholder="Nhập lý do hủy đơn (ví dụ: Khách hàng yêu cầu hủy, không tìm được nhân viên phù hợp...)"
+        isLoading={saving}
+        onCancel={() => !saving && setConfirmCancelOpen(false)}
+        onConfirm={handleConfirmCancel}
+      />
     </>
   )
 }

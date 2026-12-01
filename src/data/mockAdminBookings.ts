@@ -17,6 +17,8 @@ export interface BookingDetailItem {
 export interface Booking {
   district?: string
   id: string
+  bookingCode?: string
+  customerId?: string
   customerName: string
   customerPhone: string
   address: string

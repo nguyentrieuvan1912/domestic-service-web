@@ -218,52 +218,182 @@ export default function StaffModal({ period='CURRENT',
             {/* TAB 1: Hồ sơ & Trạng thái */}
             {activeTab === 'profile' && (
               <section className="space-y-5">
-                <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
-                  Thông tin cá nhân & Trạng thái hoạt động
-                </h3>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="sm:col-span-2">
-                    <label className={labelClassName}>Họ và tên</label>
-                    <input
-                      required
-                      value={draft.fullName}
-                      onChange={(e) => setDraft({ ...draft, fullName: e.target.value })}
-                      className={inputClassName}
-                      placeholder="Nhập họ và tên đầy đủ"
-                    />
+                {/* Header Card nổi bật: Avatar, Tên, Cấp bậc & Trạng thái */}
+                <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 p-5 shadow-xs">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="shrink-0">
+                        <AvatarPicker
+                          value={draft.avatar}
+                          disabled={saving}
+                          staff
+                          onChange={(avatar) => setDraft((previous) => ({ ...previous, avatar }))}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="truncate text-lg font-bold text-slate-950">
+                            {draft.fullName || 'Nhân viên mới'}
+                          </h3>
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              draft.rank === 'PROFESSIONAL'
+                                ? 'bg-indigo-100 text-indigo-800'
+                                : draft.rank === 'STANDARD'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : 'bg-slate-200 text-slate-700'
+                            }`}
+                          >
+                            {staffLevelLabels[draft.rank]}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Mã NV: <span className="font-semibold text-slate-700">#{draft.id}</span> • Tham gia: <span className="font-semibold text-slate-700">{draft.joinDate || 'Chưa cập nhật'}</span>
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              draft.status === 'ACTIVE'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : draft.status === 'INACTIVE'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            <span>{draft.status === 'ACTIVE' ? '🟢' : draft.status === 'INACTIVE' ? '🟡' : '🔴'}</span>
+                            {draft.status === 'ACTIVE'
+                              ? 'Đang hoạt động'
+                              : draft.status === 'INACTIVE'
+                                ? 'Tạm ngưng'
+                                : 'Bị khóa / Hạn chế'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className={labelClassName}>Số điện thoại</label>
-                    <input
-                      required
-                      value={draft.phone}
-                      onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                      className={inputClassName}
-                      placeholder="09xx xxx xxx"
-                    />
+                  {/* Tóm tắt nhanh: SĐT, Email, Khu vực (List items gọn gàng) */}
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-slate-200/80 pt-4 text-xs sm:grid-cols-3">
+                    <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5">
+                      <span className="text-base">📞</span>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-slate-400">Số điện thoại</p>
+                        <p className="truncate font-semibold text-slate-800">{draft.phone || 'Chưa cập nhật'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5">
+                      <span className="text-base">✉️</span>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-slate-400">Email đăng nhập</p>
+                        <p className="truncate font-semibold text-slate-800">{draft.email || 'Chưa cập nhật'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5">
+                      <span className="text-base">📍</span>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-slate-400">Khu vực hoạt động</p>
+                        <p className="truncate font-semibold text-slate-800">
+                          {draft.areaIds && draft.areaIds.length > 0
+                            ? `${draft.areaIds.length} phường/xã`
+                            : 'Chưa phân vùng'}
+                        </p>
+                      </div>
+                    </div>
                   </div>
+                </div>
 
-                  <div><AvatarPicker value={draft.avatar} disabled={saving} staff onChange={avatar => setDraft(previous => ({ ...previous, avatar }))} /><label className={labelClassName}>Ngày sinh</label><input type="date" min="1940-01-01" max={new Date(new Date().getFullYear()-18,new Date().getMonth(),new Date().getDate()).toLocaleDateString('sv-SE')} value={draft.dateOfBirth||''} onChange={event=>setDraft({...draft,dateOfBirth:event.target.value,birthYear:event.target.value?Number(event.target.value.slice(0,4)):draft.birthYear})} className={inputClassName}/>{!draft.dateOfBirth&&draft.birthYear&&<p className="mt-1 text-xs text-slate-500">Hồ sơ cũ chỉ có năm sinh {draft.birthYear}; bổ sung ngày/tháng khi có thông tin chính xác.</p>}</div>
-                  <div><label className={labelClassName}>Giới tính</label><select value={draft.gender||'OTHER'} onChange={event=>setDraft({...draft,gender:event.target.value as Staff['gender']})} className={inputClassName}><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></select></div>
-                  <div><label className={labelClassName}>Số năm kinh nghiệm</label><input type="number" min="0" max="80" step="0.5" value={draft.experienceYears??0} onChange={event=>setDraft({...draft,experienceYears:Number(event.target.value)})} className={inputClassName}/></div>
-                  <div><label className={labelClassName}>Giới thiệu</label><textarea value={draft.bio||''} maxLength={2000} onChange={event=>setDraft({...draft,bio:event.target.value})} className={inputClassName}/></div>
-                  <div>
-                    <label className={labelClassName}>Số CCCD / Định danh</label>
-                    <input
-                      required
-                      readOnly={accountOnly}
-                      value={draft.identityCard}
-                      onChange={(e) => setDraft({ ...draft, identityCard: e.target.value })}
-                      className={inputClassName}
-                      placeholder="079xxx..."
-                    />
-                  </div>
+                {/* Form chỉnh sửa thông tin chi tiết */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+                  <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
+                    Thông tin định danh & Hồ sơ
+                  </h4>
 
-                  <div>
-                    <label className={labelClassName}>Cấp bậc (Rank)</label>
-                    {isNew ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label className={labelClassName}>Họ và tên</label>
+                      <input
+                        required
+                        value={draft.fullName}
+                        onChange={(e) => setDraft({ ...draft, fullName: e.target.value })}
+                        className={inputClassName}
+                        placeholder="Nhập họ và tên đầy đủ"
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClassName}>Số điện thoại</label>
+                      <input
+                        required
+                        value={draft.phone}
+                        onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                        className={inputClassName}
+                        placeholder="09xx xxx xxx"
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClassName}>Số CCCD / Định danh</label>
+                      <input
+                        required
+                        readOnly={accountOnly}
+                        value={draft.identityCard}
+                        onChange={(e) => setDraft({ ...draft, identityCard: e.target.value })}
+                        className={inputClassName}
+                        placeholder="079xxx..."
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClassName}>Ngày sinh</label>
+                      <input
+                        type="date"
+                        min="1940-01-01"
+                        max={new Date(new Date().getFullYear() - 18, new Date().getMonth(), new Date().getDate()).toLocaleDateString('sv-SE')}
+                        value={draft.dateOfBirth || ''}
+                        onChange={(event) =>
+                          setDraft({
+                            ...draft,
+                            dateOfBirth: event.target.value,
+                            birthYear: event.target.value ? Number(event.target.value.slice(0, 4)) : draft.birthYear,
+                          })
+                        }
+                        className={inputClassName}
+                      />
+                      {!draft.dateOfBirth && draft.birthYear && (
+                        <p className="mt-1 text-xs text-slate-500">
+                          Năm sinh: {draft.birthYear} (bổ sung ngày/tháng khi có thông tin).
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className={labelClassName}>Giới tính</label>
+                      <select
+                        value={draft.gender || 'OTHER'}
+                        onChange={(event) => setDraft({ ...draft, gender: event.target.value as Staff['gender'] })}
+                        className={inputClassName}
+                      >
+                        <option value="MALE">Nam</option>
+                        <option value="FEMALE">Nữ</option>
+                        <option value="OTHER">Khác</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className={labelClassName}>Số năm kinh nghiệm</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="80"
+                        step="0.5"
+                        value={draft.experienceYears ?? 0}
+                        onChange={(event) => setDraft({ ...draft, experienceYears: Number(event.target.value) })}
+                        className={inputClassName}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClassName}>Cấp bậc (Rank)</label>
                       <select
                         value={draft.rank}
                         onChange={(e) => updateRank(e.target.value as StaffLevel)}
@@ -273,35 +403,38 @@ export default function StaffModal({ period='CURRENT',
                         <option value="STANDARD">Tiêu chuẩn</option>
                         <option value="PROFESSIONAL">Chuyên nghiệp</option>
                       </select>
-                    ) : (
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className={labelClassName}>Mức phí cơ bản (Base Fee)</label>
                       <input
                         readOnly
-                        value={staffLevelLabels[draft.rank]}
-                        className={`${inputClassName} bg-slate-50 font-semibold`}
+                        value={
+                          draft.baseFee == null
+                            ? 'Áp dụng tự động theo khung cấp bậc & dịch vụ'
+                            : `${new Intl.NumberFormat('vi-VN').format(draft.baseFee)} VNĐ/giờ`
+                        }
+                        className={`${inputClassName} bg-slate-50 font-semibold text-emerald-700`}
                       />
-                    )}
-                  </div>
+                    </div>
 
+                    <div className="sm:col-span-2">
+                      <label className={labelClassName}>Giới thiệu ngắn (Bio)</label>
+                      <textarea
+                        rows={2}
+                        value={draft.bio || ''}
+                        maxLength={2000}
+                        onChange={(event) => setDraft({ ...draft, bio: event.target.value })}
+                        className={`${inputClassName} resize-none`}
+                        placeholder="Kinh nghiệm chuyên môn, thế mạnh của nhân viên..."
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Khối Quản lý Trạng thái tài khoản */}
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
                   <div>
-                    <label className={labelClassName}>Mức phí cơ bản (Base Fee)</label>
-                    <input
-                      readOnly
-                      value={draft.baseFee == null ? 'Chưa cấu hình mức lương theo cấp bậc' : `${new Intl.NumberFormat('vi-VN').format(draft.baseFee)} VNĐ/giờ`}
-                      className={`${inputClassName} bg-slate-50 font-semibold text-emerald-700`}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className={labelClassName}>Ngày tham gia hệ thống</label>
-                    <input
-                      readOnly
-                      value={draft.joinDate}
-                      className={`${inputClassName} bg-slate-50`}
-                    />
-                  </div>
-
-                  {/* Form Select thay đổi Trạng thái */}
-                  <div className="sm:col-span-2 pt-2 border-t border-slate-100">
                     <label className={labelClassName}>Trạng thái hoạt động</label>
                     <select
                       value={draft.status}
@@ -315,8 +448,8 @@ export default function StaffModal({ period='CURRENT',
                   </div>
 
                   {draft.status !== 'ACTIVE' && (
-                    <div className="sm:col-span-2">
-                      <label className={labelClassName}>Ghi chú lý do trạng thái</label>
+                    <div>
+                      <label className={labelClassName}>Ghi chú lý do trạng thái *</label>
                       <textarea
                         required
                         value={draft.statusNote}
@@ -410,20 +543,14 @@ export default function StaffModal({ period='CURRENT',
             {/* TAB 3: Thống kê */}
             {!accountOnly && activeTab === 'statistics' && (
               <section className="space-y-6">
-                <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
-                  Chỉ số hiệu suất & Thu nhập
-                </h3>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-200 bg-emerald-50/50 p-4 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                      Thu nhập tạm tính
-                    </p>
-                    <p className="mt-2 text-2xl font-extrabold text-emerald-800">
-                      {new Intl.NumberFormat('vi-VN').format(draft.income)}đ
-                    </p>
-                    <p className="mt-1 text-xs text-emerald-600">Ánh xạ từ cấp bậc & đơn giá</p>
-                  </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Chỉ số hiệu suất & Thu nhập
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Tổng hợp kết quả vận hành thực tế từ hệ thống Booking & Finance
+                  </p>
+                </div>
 
                   <div className="rounded-xl border border-slate-200 bg-amber-50/50 p-4 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
@@ -435,139 +562,153 @@ export default function StaffModal({ period='CURRENT',
                     <p className="mt-1 text-xs text-amber-600">{draft.initialRating != null ? 'Dùng để xếp hạng khi chưa có đánh giá' : 'Dựa trên phản hồi người dùng'}</p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Chuyến hoàn thành
+                  {/* Card 2: Đánh giá */}
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                        Đánh giá
+                      </span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-sm">
+                        ⭐
+                      </span>
+                    </div>
+                    <p className="mt-3 text-2xl font-extrabold text-amber-900">
+                      {draft.averageRating.toFixed(1)} <span className="text-xs font-semibold text-amber-700">/ 5.0</span>
                     </p>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">
-                      {draft.completedBookings}
+                    <p className="mt-1.5 text-[11px] font-medium text-amber-700">
+                      Điểm hài lòng từ khách hàng
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">Tổng chuyến đi hoàn tất</p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Tổng số chuyến đã nhận
+                  {/* Card 3: Thu nhập */}
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                        Thu nhập
+                      </span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-sm">
+                        💰
+                      </span>
+                    </div>
+                    <p className="mt-3 text-xl font-extrabold text-emerald-900 truncate" title={`${new Intl.NumberFormat('vi-VN').format(draft.income)}đ`}>
+                      {new Intl.NumberFormat('vi-VN').format(draft.income)}đ
                     </p>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">{draft.totalTrips}</p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Hủy: {draft.cancelledBookings} chuyến
+                    <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+                      Lũy kế theo kỳ đối soát
                     </p>
                   </div>
                 </div>
 
-                {/* KHỐI CÂU HỎI THƯỞNG KPI */}
-                <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-amber-200/60 pb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">🎁</span>
+                {/* KHỐI CHÍNH SÁCH & GHI NHẬN THƯỞNG KPI */}
+                <div className="rounded-2xl border border-amber-200/90 bg-gradient-to-b from-amber-50/60 to-white p-5 shadow-xs space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-amber-200/60 pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-lg">
+                        🎁
+                      </span>
                       <div>
-                        <h4 className="text-sm font-bold text-slate-900 tracking-tight">
+                        <h4 className="text-sm font-bold text-slate-900">
                           Chính sách & Ghi nhận Thưởng
                         </h4>
                         <p className="text-xs text-slate-500">
-                          Xét duyệt mốc KPI đạt thưởng cho nhân viên trong kỳ đánh giá
+                          Tích chọn các hạng mục KPI đạt chuẩn trong kỳ để đề xuất thưởng
                         </p>
                       </div>
                     </div>
                     {rewardSavedMessage && (
-                      <span className="rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                        {rewardSavedMessage}
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                        ✓ {rewardSavedMessage}
                       </span>
                     )}
                   </div>
 
-                  <div className="space-y-2.5 text-xs">
-                    <label className="flex cursor-pointer items-center justify-between rounded-lg border border-amber-200/80 bg-white p-3 font-medium transition hover:border-amber-300">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={selectedBonuses.tripsBonus || false}
-                          onChange={(e) =>
-                            setSelectedBonuses({
-                              ...selectedBonuses,
-                              tripsBonus: e.target.checked,
-                            })
-                          }
-                          className="h-4 w-4 rounded accent-amber-500 focus:ring-amber-400"
-                        />
-                        <span className="text-slate-800">
-                          Thưởng đạt mốc &gt; 150 chuyến/tháng (500,000đ)
-                        </span>
-                      </div>
-                      <span className="font-bold text-amber-700">+500.000đ</span>
-                    </label>
-
-                    <label className="flex cursor-pointer items-center justify-between rounded-lg border border-amber-200/80 bg-white p-3 font-medium transition hover:border-amber-300">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={selectedBonuses.incomeBonus || false}
-                          onChange={(e) =>
-                            setSelectedBonuses({
-                              ...selectedBonuses,
-                              incomeBonus: e.target.checked,
-                            })
-                          }
-                          className="h-4 w-4 rounded accent-amber-500 focus:ring-amber-400"
-                        />
-                        <span className="text-slate-800">
-                          Thưởng đạt mốc thu nhập &gt; 20 triệu (1,000,000đ)
-                        </span>
-                      </div>
-                      <span className="font-bold text-amber-700">+1.000.000đ</span>
-                    </label>
-
-                    <label className="flex cursor-pointer items-center justify-between rounded-lg border border-amber-200/80 bg-white p-3 font-medium transition hover:border-amber-300">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={selectedBonuses.ratingBonus || false}
-                          onChange={(e) =>
-                            setSelectedBonuses({
-                              ...selectedBonuses,
-                              ratingBonus: e.target.checked,
-                            })
-                          }
-                          className="h-4 w-4 rounded accent-amber-500 focus:ring-amber-400"
-                        />
-                        <span className="text-slate-800">
-                          Thưởng đánh giá 5 sao liên tục (300,000đ)
-                        </span>
-                      </div>
-                      <span className="font-bold text-amber-700">+300.000đ</span>
-                    </label>
+                  <div className="grid gap-2 text-xs">
+                    {[
+                      {
+                        key: 'tripsBonus',
+                        title: 'Vượt mốc năng suất (> 150 chuyến/tháng)',
+                        amount: '+500.000đ',
+                      },
+                      {
+                        key: 'incomeBonus',
+                        title: 'Đạt mốc doanh số thu nhập (> 20.000.000đ)',
+                        amount: '+1.000.000đ',
+                      },
+                      {
+                        key: 'ratingBonus',
+                        title: 'Duy trì chất lượng đánh giá 5 sao liên tục',
+                        amount: '+300.000đ',
+                      },
+                    ].map((bonus) => {
+                      const checked = Boolean(selectedBonuses[bonus.key])
+                      return (
+                        <label
+                          key={bonus.key}
+                          className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 transition ${
+                            checked
+                              ? 'border-amber-400 bg-amber-50/70 text-slate-900 shadow-2xs'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-amber-300'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) =>
+                                setSelectedBonuses({
+                                  ...selectedBonuses,
+                                  [bonus.key]: e.target.checked,
+                                })
+                              }
+                              className="h-4 w-4 rounded accent-amber-500 focus:ring-amber-400"
+                            />
+                            <span className="font-medium">{bonus.title}</span>
+                          </div>
+                          <span
+                            className={`rounded-md px-2 py-0.5 font-bold ${
+                              checked ? 'bg-amber-200/70 text-amber-900' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {bonus.amount}
+                          </span>
+                        </label>
+                      )
+                    })}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-amber-200/60">
-                    <div className="text-xs">
-                      <span className="text-slate-500">Tổng tiền thưởng xét duyệt: </span>
-                      <span className="font-extrabold text-amber-800 text-sm">
+                  <div className="flex items-center justify-between gap-4 rounded-xl bg-amber-100/60 px-4 py-3">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+                        Tổng mức thưởng đề xuất
+                      </p>
+                      <p className="text-lg font-extrabold text-amber-950">
                         {new Intl.NumberFormat('vi-VN').format(
                           (selectedBonuses.tripsBonus ? 500000 : 0) +
                             (selectedBonuses.incomeBonus ? 1000000 : 0) +
                             (selectedBonuses.ratingBonus ? 300000 : 0)
                         )}
                         đ
-                      </span>
+                      </p>
                     </div>
 
                     <button
                       type="button"
+                      disabled={saving}
                       onClick={async () => {
-                        setSaving(true); setError('');
+                        setSaving(true)
+                        setError('')
                         try {
                           await submitStaffReward(draft.id, { ...selectedBonuses, period })
-                          setRewardSavedMessage('Đã lưu đề xuất thưởng, chờ phê duyệt')
+                          setRewardSavedMessage('Đã lưu đề xuất thưởng')
                         } catch (cause) {
                           setError(cause instanceof Error ? cause.message : 'Chưa lưu được đề xuất thưởng.')
                         } finally {
                           setSaving(false)
                         }
                       }}
-                      className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600 active:scale-95 text-center"
+                      className="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-95 disabled:opacity-50"
                     >
-                      Ghi nhận thưởng
+                      🎁 Ghi nhận thưởng
                     </button>
                   </div>
                 </div>
