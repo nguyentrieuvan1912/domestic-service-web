@@ -87,7 +87,7 @@ export default function StaffModal({ period='CURRENT',
   const [selectedBonuses, setSelectedBonuses] = useState<{ [key: string]: boolean }>({
     tripsBonus: (draft.totalTrips || 0) >= 150,
     incomeBonus: (draft.income || 0) >= 20000000,
-    ratingBonus: (draft.averageRating || 0) >= 4.9,
+    ratingBonus: draft.initialRating == null && (draft.averageRating || 0) >= 4.9,
   })
   const [rewardSavedMessage, setRewardSavedMessage] = useState<string | null>(null)
 
@@ -552,24 +552,14 @@ export default function StaffModal({ period='CURRENT',
                   </p>
                 </div>
 
-                {/* 3 KPI Cards nổi bật */}
-                <div className="grid gap-3.5 sm:grid-cols-3">
-                  {/* Card 1: Tổng chuyến */}
-                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 shadow-xs flex flex-col justify-between">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
-                        Tổng chuyến
-                      </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-sm">
-                        🧹
-                      </span>
-                    </div>
-                    <p className="mt-3 text-2xl font-extrabold text-indigo-950">
-                      {draft.totalTrips} <span className="text-xs font-semibold text-indigo-700">ca</span>
+                  <div className="rounded-xl border border-slate-200 bg-amber-50/50 p-4 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+                      {draft.initialRating != null ? 'Điểm ban đầu' : 'Đánh giá trung bình'}
                     </p>
-                    <p className="mt-1.5 text-[11px] font-medium text-indigo-700">
-                      Hoàn thành: <strong>{draft.completedBookings}</strong> • Hủy: <strong>{draft.cancelledBookings}</strong>
+                    <p className="mt-2 text-2xl font-extrabold text-amber-800">
+                      ★ {(draft.initialRating ?? draft.averageRating).toFixed(1)} / 5.0
                     </p>
+                    <p className="mt-1 text-xs text-amber-600">{draft.initialRating != null ? 'Dùng để xếp hạng khi chưa có đánh giá' : 'Dựa trên phản hồi người dùng'}</p>
                   </div>
 
                   {/* Card 2: Đánh giá */}

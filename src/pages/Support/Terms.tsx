@@ -16,7 +16,7 @@ const legalContent: Record<
         heading: '1. Phạm vi nền tảng & Website Blog',
         paragraphs: [
           'CleanMaster là nền tảng kết nối Khách hàng (Customer) với đội ngũ Đối tác Nhân viên (Staff) cung cấp dịch vụ chăm sóc và dọn dẹp gia đình. Website này hoạt động như cổng thông tin giới thiệu dịch vụ, chính sách, tuyển dụng và Blog công khai — không yêu cầu đăng nhập tài khoản.',
-          'Mọi thao tác đặt lịch, sử dụng Trợ lý AI Chat & Giọng nói 24/7, trò chuyện/gọi thoại-video trong đơn, quản lý ví điện tử và nhận ca làm việc được thực hiện trực tiếp trên ứng dụng di động CleanMaster.',
+          'Mọi thao tác đặt lịch, sử dụng Trợ lý AI Chat & Giọng nói 24/7, nhắn tin và gọi thoại trong đơn, quản lý ví điện tử và nhận ca làm việc được thực hiện trực tiếp trên ứng dụng di động CleanMaster.',
         ],
       },
       {
@@ -55,10 +55,10 @@ const legalContent: Record<
         ],
       },
       {
-        heading: '2. Bảo mật giao tiếp (Chat & Gọi Video LiveKit)',
+        heading: '2. Bảo mật tin nhắn và cuộc gọi thoại',
         paragraphs: [
-          'Các cuộc trò chuyện và cuộc gọi thoại/video giữa Khách hàng và Nhân viên được thực hiện ngay trong phiên đơn hàng trên ứng dụng thông qua nền tảng WebRTC/LiveKit, giúp hạn chế tối đa việc phải chia sẻ số điện thoại cá nhân ra bên ngoài.',
-          'Quyền truy cập micro và camera chỉ được kích hoạt khi bạn chủ động sử dụng Trợ lý AI giọng nói hoặc bật cuộc gọi trong đơn hàng.',
+          'Khách hàng và Nhân viên có thể nhắn tin và gọi thoại trong đơn hàng trên ứng dụng. Cuộc gọi dùng WebRTC/LiveKit để hai bên có thể liên hệ mà không cần chia sẻ số điện thoại cá nhân.',
+          'Ứng dụng dùng micro cho Trợ lý AI giọng nói và cuộc gọi thoại. Camera được dùng khi bạn chụp ảnh minh chứng.',
         ],
       },
       {

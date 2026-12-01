@@ -31,7 +31,7 @@ export default function StaffTable({ staff, onEdit, accountOnly = false }: Staff
         </thead>
         <tbody className="divide-y divide-slate-100">
           {staff.map((member) => {
-            const isTopStaff = !accountOnly && (member.income > 20000000 || member.averageRating >= 4.9)
+            const isTopStaff = !accountOnly && (member.income > 20000000 || (member.initialRating == null && member.averageRating >= 4.9))
 
             return (
               <tr key={member.id} className="transition hover:bg-slate-50/80">
@@ -74,9 +74,9 @@ export default function StaffTable({ staff, onEdit, accountOnly = false }: Staff
                   </span>
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap">
-                  <div className="flex items-center gap-1 font-semibold text-slate-800 leading-tight">
+                  <div className="flex items-center gap-1 font-semibold text-slate-800 leading-tight" title={member.initialRating != null ? 'Điểm ban đầu' : undefined}>
                     <span className="text-amber-500">★</span>
-                    <span>{member.averageRating.toFixed(1)}</span>
+                    <span>{(member.initialRating ?? member.averageRating).toFixed(1)}</span>
                     <span className="text-xs text-slate-400 font-normal">/ 5</span>
                   </div>
                 </td>

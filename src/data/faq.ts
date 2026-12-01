@@ -32,7 +32,7 @@ export const faqItems: FAQItem[] = [
     id: 'customer-call-chat',
     audience: 'CUSTOMER',
     question: 'Tôi liên hệ với nhân viên phụ trách đơn bằng cách nào để đảm bảo riêng tư?',
-    answer: 'Ngay trong chi tiết đơn hàng trên ứng dụng có tích hợp Chat trực tiếp và Gọi thoại/Video (LiveKit) bảo mật, giúp bạn trao đổi đường đi và yêu cầu công việc mà không cần lộ số điện thoại cá nhân.',
+    answer: 'Mở cuộc trò chuyện của đơn trong ứng dụng để nhắn tin hoặc gọi thoại. Bạn có thể trao đổi đường đi và yêu cầu công việc mà không cần chia sẻ số điện thoại cá nhân.',
     order: 4,
   },
   {

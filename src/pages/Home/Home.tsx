@@ -31,7 +31,7 @@ const SLIDE_BG = {
 const customerFeatures = [
   { code: 'AI', title: 'Trợ lý AI Chat & Voice 24/7', desc: 'Nhắn tin hoặc nói trực tiếp để gợi ý gói theo diện tích, so sánh giá và giải đáp chính sách.' },
   { code: '⚡', title: 'Đặt lại nhanh 1 chạm', desc: 'Chọn lại dịch vụ, khung giờ và nhân viên yêu thích từ đơn cũ chỉ trong vài giây.' },
-  { code: '☎', title: 'Chat & Gọi Video bảo mật', desc: 'Liên hệ nhân viên ngay trong đơn hàng qua LiveKit mà không cần lộ số điện thoại.' },
+  { code: '☎', title: 'Nhắn tin & gọi thoại trong đơn', desc: 'Liên hệ nhân viên ngay trong đơn hàng qua LiveKit mà không cần lộ số điện thoại.' },
   { code: '💳', title: 'Ví CleanMaster & Voucher', desc: 'Thanh toán tiền mặt, Ví hoặc QR/payOS với mã khuyến mãi tự động kiểm tra điều kiện.' },
   { code: '📍', title: 'Sổ địa chỉ GPS & Realtime', desc: 'Lưu nhiều địa chỉ, định vị chuẩn xác và theo dõi tiến độ từng bước thực hiện.' },
   { code: '☾', title: 'Sáng / Tối & 6 màu nền', desc: 'Tùy biến giao diện dịu mắt theo sở thích ngay trong phần Tài khoản.' },
@@ -51,7 +51,7 @@ const processSteps = [
   { number: '02', title: 'Chọn giờ & địa chỉ GPS', description: 'Định vị chính xác từ sổ địa chỉ đã lưu.' },
   { number: '03', title: 'Chọn Staff hoặc ghép tự động', description: 'Nhân viên xác nhận trong 5 phút hoặc hệ thống tự ghép.' },
   { number: '04', title: 'Thanh toán & ưu đãi', description: 'Tiền mặt, Ví CleanMaster hoặc QR/payOS minh bạch.' },
-  { number: '05', title: 'Theo dõi & Chat/Video', description: 'Cập nhật realtime và trao đổi an toàn trong đơn.' },
+  { number: '05', title: 'Theo dõi & liên hệ', description: 'Theo dõi tiến độ, nhắn tin và gọi thoại trong đơn.' },
   { number: '06', title: 'Đánh giá & Đặt lại nhanh', description: 'Chấm điểm 5★ và đặt lại nhân viên ưng ý.' },
 ]
 
@@ -454,7 +454,7 @@ export default function Home() {
               <span className="text-emerald-600">sống nhẹ nhàng hơn.</span>
             </h1>
             <p className="mt-4 max-w-lg text-sm leading-6 text-slate-700 sm:mt-5 sm:text-lg sm:leading-8">
-              CleanMaster kết nối gia đình với đội ngũ nhân viên xác minh danh tính, tích hợp Trợ lý AI giọng nói 24/7, Chat/Gọi Video bảo mật và đối soát payOS minh bạch trên Mobile App.
+              CleanMaster kết nối gia đình với đội ngũ nhân viên xác minh danh tính, tích hợp Trợ lý AI giọng nói 24/7, nhắn tin và gọi thoại trong đơn, cùng đối soát payOS trên ứng dụng di động.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row">
               <Link
@@ -533,7 +533,7 @@ export default function Home() {
                   </span>
                   <div>
                     <p className="text-sm font-extrabold text-white">Không gian Khách hàng</p>
-                    <p className="text-xs text-emerald-200">Đặt lịch • AI Voice • Chat & Video</p>
+                    <p className="text-xs text-emerald-200">Đặt lịch • AI giọng nói • Nhắn tin & gọi thoại</p>
                   </div>
                 </div>
                 <span className="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-bold text-emerald-200">

@@ -4,14 +4,14 @@ import Reveal from '../../components/common/Reveal'
 const values = [
   { number: '01', title: 'Tận tâm với gia đình', description: 'Mỗi không gian sống đều có câu chuyện riêng và xứng đáng được chăm sóc chu đáo.' },
   { number: '02', title: 'Minh bạch trong trải nghiệm', description: 'Thông tin dịch vụ, bảng giá, quy trình đối soát payOS và vai trò của từng bên luôn rõ ràng.' },
-  { number: '03', title: 'Công nghệ vì con người', description: 'AI giọng nói, Chat/Gọi Video và ghép đơn thông minh giúp phối hợp dễ dàng hơn, không thay thế quyết định của con người.' },
+  { number: '03', title: 'Công nghệ vì con người', description: 'AI giọng nói, nhắn tin, gọi thoại và ghép đơn thông minh giúp khách hàng và nhân viên phối hợp dễ dàng hơn.' },
   { number: '04', title: 'Cùng nhau tiến bộ', description: 'Đánh giá 5★, huy hiệu khen ngợi và phản hồi từ Customer và Staff giúp dịch vụ hoàn thiện mỗi ngày.' },
 ]
 
 const techPillars = [
   { number: '01', title: 'Trợ lý AI Chat & Giọng nói 24/7', description: 'Hỗ trợ tư vấn gói dịch vụ theo diện tích, ước lượng thời gian và giải đáp chính sách bằng cả văn bản lẫn giọng nói.' },
   { number: '02', title: 'Điều phối & Ghép khu vực thông minh', description: 'Đối chiếu lịch làm việc theo tuần và phạm vi tối đa 30 phường, xã tại TP.HCM để kết nối Staff phù hợp nhất.' },
-  { number: '03', title: 'Chat & Gọi Video bảo mật (LiveKit)', description: 'Kết nối trực tiếp giữa Customer và Staff ngay trong đơn hàng mà không cần chia sẻ số điện thoại cá nhân.' },
+  { number: '03', title: 'Nhắn tin & gọi thoại trong đơn', description: 'Kết nối trực tiếp giữa Customer và Staff ngay trong đơn hàng mà không cần chia sẻ số điện thoại cá nhân.' },
   { number: '04', title: 'Giới hạn AI & Đối soát minh bạch', description: 'AI không tự quyết định giá, thanh toán, hoàn tiền, xác nhận booking hay đình chỉ Staff. Mọi quyết toán ví & payOS đều minh bạch.' },
 ]
 
@@ -46,7 +46,7 @@ export default function About() {
         </Reveal>
         <Reveal delayMs={100} className="space-y-5 text-base leading-8 text-slate-600">
           <p>Nhịp sống hiện đại khiến việc giữ nhà cửa gọn gàng trở thành một bài toán khó: thiếu thời gian, khó tìm người phù hợp và không phải lúc nào cũng biết bắt đầu từ đâu.</p>
-          <p>CleanMaster ra đời từ mong muốn giải quyết nỗi lo đó bằng một hệ sinh thái trọn vẹn: Website Blog mở công khai để bạn tìm hiểu dịch vụ & mẹo hay, kết hợp cùng Mobile App tích hợp AI, Chat/Gọi Video và quản lý khu vực theo chuẩn hành chính TP. Hồ Chí Minh.</p>
+          <p>CleanMaster ra đời từ mong muốn giải quyết nỗi lo đó. Website cung cấp thông tin dịch vụ và mẹo hữu ích. Ứng dụng di động tích hợp AI, nhắn tin, gọi thoại trong đơn và quản lý khu vực theo chuẩn hành chính TP. Hồ Chí Minh.</p>
           <p>Đằng sau giao diện thân thiện là một hệ thống điều phối và đối soát minh bạch giúp Khách hàng và Đối tác Nhân viên phối hợp hiệu quả, nhưng quyết định cuối cùng vẫn luôn thuộc về con người.</p>
         </Reveal>
       </section>

@@ -11,6 +11,7 @@ export interface BackendStaffDto {
   rank?: string
   joinDate?: string
   averageRating?: number
+  initialRating?: number | null
   dateOfBirth?: string
   birthYear?: number
   gender?: 'MALE' | 'FEMALE' | 'OTHER'
@@ -142,6 +143,7 @@ export function mapBackendToStaff(
     joinDate: formattedJoinDate,
     income,
     averageRating,
+    initialRating: ops?.reviewCount ? undefined : base.initialRating ?? undefined,
     totalTrips,
     completedBookings: completed,
     cancelledBookings: cancelled,
