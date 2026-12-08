@@ -5,7 +5,7 @@ import appStoreLogo from '../../assets/app-store.png'
 import googlePlayLogo from '../../assets/google-play.svg'
 import Reveal from '../../components/common/Reveal'
 
-const apkVersion = '1.0.7'
+const apkVersion = '1.0.9'
 const apkFilename = `CleanMaster-android-${apkVersion}.apk`
 const apkUrl = `https://cleanmaster.site/downloads/${apkFilename}`
 const cardClassName = 'rounded-2xl border border-emerald-100 bg-white p-3 text-center shadow-sm sm:p-4'

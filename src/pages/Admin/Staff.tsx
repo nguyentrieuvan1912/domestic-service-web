@@ -64,7 +64,6 @@ export default function AdminStaff() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
     void getAdminStaffList(filterMonth)
       .then((data) => {
         if (active) {
@@ -172,7 +171,6 @@ export default function AdminStaff() {
         <StaffProvisionDialog
           close={() => setProvisionOpen(false)}
           saved={() => {
-            setLoading(true)
             setAttempt((x) => x + 1)
             toast.success('Đã cấp tài khoản nhân viên mới và gửi thông tin đăng nhập qua email.')
           }}

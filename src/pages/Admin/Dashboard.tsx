@@ -244,6 +244,7 @@ export default function AdminDashboard() {
                   }}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="revenue"
                   name="Doanh thu"
@@ -252,6 +253,7 @@ export default function AdminDashboard() {
                   strokeWidth={2}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="platformFee"
                   name="Phí hệ thống"
@@ -303,12 +305,14 @@ export default function AdminDashboard() {
                   }}
                 />
                 <Bar
+                  isAnimationActive={false}
                   dataKey="bookings"
                   name="Tổng đơn"
                   fill="#cbd5e1"
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
+                  isAnimationActive={false}
                   dataKey="completed"
                   name="Hoàn thành"
                   fill="#10b981"

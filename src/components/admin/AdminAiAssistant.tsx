@@ -241,7 +241,7 @@ export default function AdminAiAssistant() {
 
   const showQuickChips = messages.length <= 1 && !thinking && !initializing
   const anchor = layout && {
-    x: clampToViewport(position?.x ?? layout.viewport.width - layout.button.width - DEFAULT_MARGIN,
+    x: clampToViewport(position?.x ?? DEFAULT_MARGIN,
       layout.viewport.width - layout.button.width),
     y: clampToViewport(position?.y ?? layout.viewport.height - layout.button.height - DEFAULT_MARGIN,
       layout.viewport.height - layout.button.height),
@@ -282,7 +282,7 @@ export default function AdminAiAssistant() {
     <div
       ref={launcherRef}
       className="fixed z-50 w-max"
-      style={anchor ? { left: anchor.x, top: anchor.y } : { bottom: DEFAULT_MARGIN, right: DEFAULT_MARGIN }}
+      style={anchor ? { left: anchor.x, top: anchor.y } : { bottom: DEFAULT_MARGIN, left: DEFAULT_MARGIN }}
     >
       {/* Chat Popover Panel */}
       {open && anchor && layout && (

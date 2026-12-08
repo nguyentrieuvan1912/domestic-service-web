@@ -90,7 +90,6 @@ export default function AdminCustomers() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
     void Promise.all([
       getCustomers(),
       getAdminBookings().catch(() => [] as Booking[]),

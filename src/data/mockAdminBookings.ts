@@ -28,6 +28,7 @@ export interface Booking {
   bookingTime: string
   status: BookingStatus
   dispatchMode: DispatchMode
+  assignedStaff?: { id: string; name: string }[]
   staffId?: string
   staffName?: string
   staffPhone?: string
