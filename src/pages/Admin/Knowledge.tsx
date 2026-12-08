@@ -204,7 +204,7 @@ export default function Knowledge() {
     (document) =>
       document.status === 'ACTIVE' &&
       document.approvalStatus === 'APPROVED' &&
-      ['PENDING', 'INDEXING'].includes(document.indexStatus)
+      document.audience !== 'ADMIN' && ['PENDING', 'INDEXING'].includes(document.indexStatus)
   )
 
   useEffect(() => {
@@ -324,7 +324,9 @@ export default function Knowledge() {
     if (kind === 'approve') {
       await action(
         () => changeKnowledge(document, 'approve'),
-        `Đã duyệt tài liệu "${document.title}". Tài liệu được đưa vào hàng chờ lập chỉ mục.`
+        document.audience === 'ADMIN'
+          ? `Đã duyệt tài liệu "${document.title}" cho trợ lý quản trị.`
+          : `Đã duyệt tài liệu "${document.title}". Tài liệu được đưa vào hàng chờ lập chỉ mục.`
       )
     } else {
       await action(
@@ -482,7 +484,7 @@ export default function Knowledge() {
                           : 'bg-slate-50 text-slate-600')
                       }
                     >
-                      {indexLabels[document.indexStatus]}
+                      {document.audience === 'ADMIN' ? 'Quản trị · Từ khóa' : indexLabels[document.indexStatus]}
                       {document.indexStatus === 'READY' && document.chunkCount != null
                         ? ' · ' + document.chunkCount + ' đoạn'
                         : ''}
@@ -512,7 +514,7 @@ export default function Knowledge() {
                           setConfirmState({ document, kind: 'approve' })
                         }
                       >
-                        Duyệt & lập chỉ mục
+                        {document.audience === 'ADMIN' ? 'Duyệt tài liệu' : 'Duyệt & lập chỉ mục'}
                       </button>
                     )}
                     {document.status === 'ACTIVE' &&
@@ -566,7 +568,7 @@ export default function Knowledge() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
-        <h2 className="text-lg font-bold text-slate-900">Kiểm tra nguồn trả lời</h2>
+        <h2 className="text-lg font-bold text-slate-900">Kiểm tra nguồn trả lời cho khách hàng</h2>
         <p className="mt-1 text-sm text-slate-500">
           Nhập câu hỏi để xem các đoạn tài liệu đã duyệt mà trợ lý có thể tra cứu.
         </p>
@@ -632,17 +634,19 @@ export default function Knowledge() {
         open={Boolean(confirmState)}
         title={
           confirmState?.kind === 'approve'
-            ? `Duyệt & lập chỉ mục tài liệu "${confirmState.document.title}"?`
+            ? `${confirmState.document.audience === 'ADMIN' ? 'Duyệt' : 'Duyệt & lập chỉ mục'} tài liệu "${confirmState.document.title}"?`
             : `Ẩn tài liệu "${confirmState?.document.title || ''}" khỏi trợ lý AI?`
         }
         description={
           confirmState?.kind === 'approve'
-            ? 'Tài liệu sẽ được công bố chính thức và đưa vào hàng chờ lập chỉ mục để trợ lý AI tra cứu khi trả lời khách hàng.'
+            ? confirmState.document.audience === 'ADMIN'
+              ? 'Trợ lý quản trị sẽ dùng phiên bản đã duyệt để trả lời câu hỏi.'
+              : 'Tài liệu sẽ được công bố chính thức và đưa vào hàng chờ lập chỉ mục để trợ lý AI tra cứu khi trả lời khách hàng.'
             : 'Tài liệu sẽ tạm thời bị gỡ khỏi nguồn trả lời tự động của trợ lý AI cho tới khi được duyệt lại.'
         }
         confirmLabel={
           confirmState?.kind === 'approve'
-            ? 'Xác nhận duyệt & lập chỉ mục'
+            ? confirmState.document.audience === 'ADMIN' ? 'Xác nhận duyệt' : 'Xác nhận duyệt & lập chỉ mục'
             : 'Xác nhận ẩn tài liệu'
         }
         cancelLabel="Hủy bỏ"

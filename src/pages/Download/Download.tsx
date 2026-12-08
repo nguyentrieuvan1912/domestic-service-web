@@ -5,7 +5,8 @@ import appStoreLogo from '../../assets/app-store.png'
 import googlePlayLogo from '../../assets/google-play.svg'
 import Reveal from '../../components/common/Reveal'
 
-const apkFilename = 'CleanMaster-demo-android-20261126-r6.apk'
+const apkVersion = '1.0.7'
+const apkFilename = `CleanMaster-android-${apkVersion}.apk`
 const apkUrl = `https://cleanmaster.site/downloads/${apkFilename}`
 const cardClassName = 'rounded-2xl border border-emerald-100 bg-white p-3 text-center shadow-sm sm:p-4'
 
@@ -39,7 +40,7 @@ function ApkCard() {
       </div>
       <div className="min-w-0 sm:mt-3 sm:w-full">
         <p className="text-sm font-black text-slate-900">Bản cài APK</p>
-        <p className="mt-1 text-xs text-slate-600">Dành cho Android</p>
+        <p className="mt-1 text-xs text-slate-600">Android · Phiên bản {apkVersion}</p>
         <a href={apkUrl} download={apkFilename} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-700 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
           Tải APK
         </a>

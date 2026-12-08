@@ -223,8 +223,14 @@ export default function BookingModal({
 
             {booking.status === 'CANCELLED' && (
               <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
-                <p className="text-xs font-bold uppercase text-rose-700">Đơn hàng đã bị hủy</p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="text-xs font-bold uppercase text-rose-700">{booking.cancelledBy === 'STAFF' ? 'Nhân viên đã hủy đơn' : 'Đơn hàng đã bị hủy'}</p>
+                {booking.cancelledBy === 'STAFF' && (
+                  <p className="mt-1 text-xs text-slate-600">
+                    {booking.cancelledByName || (booking.cancelledById ? `Nhân viên #${booking.cancelledById}` : 'Nhân viên')}
+                    {booking.cancelledAt && ` · ${dateTime(booking.cancelledAt)}`}
+                  </p>
+                )}
+                <p className="mt-1 whitespace-pre-wrap break-words text-xs text-slate-600">
                   Lý do: {booking.cancelReason || 'Không có lý do cụ thể'}
                 </p>
               </div>

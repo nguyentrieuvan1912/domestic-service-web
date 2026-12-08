@@ -45,6 +45,10 @@ export interface Booking {
   staffWaitState?: string
   staffWaitRound?: number
   cancelReason?: string
+  cancelledAt?: string
+  cancelledBy?: string
+  cancelledById?: number
+  cancelledByName?: string
 }
 
 export const bookingStatusLabels: Record<BookingStatus, string> = {

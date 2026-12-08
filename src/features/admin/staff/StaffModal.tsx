@@ -552,6 +552,7 @@ export default function StaffModal({ period='CURRENT',
                   </p>
                 </div>
 
+                <div className="grid gap-4 sm:grid-cols-3">
                   <div className="rounded-xl border border-slate-200 bg-amber-50/50 p-4 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
                       {draft.initialRating != null ? 'Điểm ban đầu' : 'Đánh giá trung bình'}
