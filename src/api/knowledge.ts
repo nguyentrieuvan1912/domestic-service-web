@@ -6,6 +6,7 @@ export interface KnowledgeDocument {
   sourceUri: string | null
   content: string
   version: number
+  audience: 'CUSTOMER' | 'ADMIN'
   status: 'ACTIVE' | 'INACTIVE'
   approvalStatus: 'DRAFT' | 'APPROVED'
   indexStatus: 'PENDING' | 'INDEXING' | 'READY' | 'FAILED'

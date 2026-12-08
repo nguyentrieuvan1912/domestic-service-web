@@ -170,7 +170,10 @@ export default function AdminBookings() {
   return (
     <div className="space-y-6">
       <div id="booking-incidents" className="scroll-mt-6">
-        <BookingIncidentsPanel />
+        <BookingIncidentsPanel
+          bookings={bookings}
+          onInspectBooking={(bookingId) => setSelectedBookingId(bookingId)}
+        />
       </div>
       {resource.error && <ResourceStatus {...resource} />}
 

@@ -1,5 +1,5 @@
 import AdminWorkBadge from './AdminWorkBadge'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { adminRequest } from '../../api/operations'
 import { useAdminResource } from '../../hooks/useAdminResource'
 import ResourceStatus from './ResourceStatus'
@@ -16,9 +16,6 @@ export default function CommunityReportsPanel({ changed }: { changed: () => void
   const resource = useAdminResource(load, { items: [], hasMore: false, nextBefore: 0 } as Page)
   const [opened, setOpened] = useState<number | null>(null), [decision, setDecision] = useState<{ report: Report; action: string } | null>(null), [note, setNote] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), [notice, setNotice] = useState('')
   const locked = useRef(false)
-  // Refresh the first page without moving a moderator away from an open decision.
-  const retry = useRef(resource.retry); retry.current = resource.retry
-  useEffect(() => { const timer = setInterval(() => { if (!before && !decision && !locked.current && document.visibilityState === 'visible') retry.current() }, 15000); return () => clearInterval(timer) }, [before, decision])
   const resolve = async () => {
     if (!decision || locked.current) return
     locked.current = true; setBusy(true); setError(''); setNotice('')

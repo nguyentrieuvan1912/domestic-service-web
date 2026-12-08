@@ -162,18 +162,18 @@ export default function StaffModal({ period='CURRENT',
 
       {/* Slide-over Panel */}
       <section
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col bg-white shadow-2xl h-screen"
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col bg-white shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="staff-modal-title"
       >
         {/* Header */}
-        <header className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
-          <div>
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-6">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
               Hồ sơ nhân viên chính thức
             </p>
-            <h2 id="staff-modal-title" className="mt-1 text-xl font-bold text-slate-950">
+            <h2 id="staff-modal-title" className="mt-1 text-xl font-bold text-slate-950 [overflow-wrap:anywhere]">
               {isNew ? 'Thêm nhân viên mới' : draft.fullName}
             </h2>
           </div>
@@ -181,20 +181,20 @@ export default function StaffModal({ period='CURRENT',
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-2xl text-slate-400 hover:bg-slate-200 hover:text-slate-900 transition"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-2xl text-slate-400 hover:bg-slate-200 hover:text-slate-900 transition"
           >
             ×
           </button>
         </header>
 
         {/* 4 Internal Tabs */}
-        <div className="flex overflow-x-auto border-b border-slate-200 bg-white px-6 pt-2">
+        <div className="grid shrink-0 grid-cols-2 border-b border-slate-200 bg-white px-4 pt-2 min-[520px]:flex sm:px-6">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold transition ${
+              className={`min-w-0 border-b-2 px-2 py-2.5 text-sm font-semibold transition min-[520px]:px-3 ${
                 activeTab === tab.id
                   ? 'border-emerald-600 text-emerald-700'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -214,85 +214,83 @@ export default function StaffModal({ period='CURRENT',
         <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
           {error && <p role="alert" className="px-6 py-3 text-red-600">{error}</p>}
           {accountOnly && activeTab !== 'profile' && <p className="px-6 py-6 text-slate-500">Dữ liệu này sẽ hiển thị khi kết nối nghiệp vụ Booking/Finance.</p>}
-          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
             {/* TAB 1: Hồ sơ & Trạng thái */}
             {activeTab === 'profile' && (
               <section className="space-y-5">
                 {/* Header Card nổi bật: Avatar, Tên, Cấp bậc & Trạng thái */}
-                <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 p-5 shadow-xs">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="shrink-0">
-                        <AvatarPicker
-                          value={draft.avatar}
-                          disabled={saving}
-                          staff
-                          onChange={(avatar) => setDraft((previous) => ({ ...previous, avatar }))}
-                        />
+                <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 p-4 shadow-xs sm:p-5">
+                  <div className="grid items-start gap-4 min-[420px]:grid-cols-[8rem_minmax(0,1fr)]">
+                    <div className="min-w-0">
+                      <AvatarPicker
+                        value={draft.avatar}
+                        disabled={saving}
+                        staff
+                        onChange={(avatar) => setDraft((previous) => ({ ...previous, avatar }))}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="min-w-0 text-lg font-bold text-slate-950 [overflow-wrap:anywhere]">
+                          {draft.fullName || 'Nhân viên mới'}
+                        </h3>
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            draft.rank === 'PROFESSIONAL'
+                              ? 'bg-indigo-100 text-indigo-800'
+                              : draft.rank === 'STANDARD'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {staffLevelLabels[draft.rank]}
+                        </span>
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="truncate text-lg font-bold text-slate-950">
-                            {draft.fullName || 'Nhân viên mới'}
-                          </h3>
-                          <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                              draft.rank === 'PROFESSIONAL'
-                                ? 'bg-indigo-100 text-indigo-800'
-                                : draft.rank === 'STANDARD'
-                                  ? 'bg-blue-100 text-blue-800'
-                                  : 'bg-slate-200 text-slate-700'
-                            }`}
-                          >
-                            {staffLevelLabels[draft.rank]}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Mã NV: <span className="font-semibold text-slate-700">#{draft.id}</span> • Tham gia: <span className="font-semibold text-slate-700">{draft.joinDate || 'Chưa cập nhật'}</span>
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                              draft.status === 'ACTIVE'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : draft.status === 'INACTIVE'
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-rose-100 text-rose-800'
-                            }`}
-                          >
-                            <span>{draft.status === 'ACTIVE' ? '🟢' : draft.status === 'INACTIVE' ? '🟡' : '🔴'}</span>
-                            {draft.status === 'ACTIVE'
-                              ? 'Đang hoạt động'
+                      <p className="mt-1 text-xs text-slate-500">
+                        Mã NV: <span className="font-semibold text-slate-700">#{draft.id}</span> • Tham gia: <span className="font-semibold text-slate-700">{draft.joinDate || 'Chưa cập nhật'}</span>
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            draft.status === 'ACTIVE'
+                              ? 'bg-emerald-100 text-emerald-800'
                               : draft.status === 'INACTIVE'
-                                ? 'Tạm ngưng'
-                                : 'Bị khóa / Hạn chế'}
-                          </span>
-                        </div>
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          <span>{draft.status === 'ACTIVE' ? '🟢' : draft.status === 'INACTIVE' ? '🟡' : '🔴'}</span>
+                          {draft.status === 'ACTIVE'
+                            ? 'Đang hoạt động'
+                            : draft.status === 'INACTIVE'
+                              ? 'Tạm ngưng'
+                              : 'Bị khóa / Hạn chế'}
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   {/* Tóm tắt nhanh: SĐT, Email, Khu vực (List items gọn gàng) */}
-                  <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-slate-200/80 pt-4 text-xs sm:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-slate-200/80 pt-4 text-xs min-[540px]:grid-cols-3">
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5">
                       <span className="text-base">📞</span>
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium text-slate-400">Số điện thoại</p>
-                        <p className="truncate font-semibold text-slate-800">{draft.phone || 'Chưa cập nhật'}</p>
+                        <p className="font-semibold text-slate-800 [overflow-wrap:anywhere]">{draft.phone || 'Chưa cập nhật'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5">
                       <span className="text-base">✉️</span>
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium text-slate-400">Email đăng nhập</p>
-                        <p className="truncate font-semibold text-slate-800">{draft.email || 'Chưa cập nhật'}</p>
+                        <p className="font-semibold text-slate-800 [overflow-wrap:anywhere]">{draft.email || 'Chưa cập nhật'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2.5">
                       <span className="text-base">📍</span>
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium text-slate-400">Khu vực hoạt động</p>
-                        <p className="truncate font-semibold text-slate-800">
+                        <p className="font-semibold text-slate-800 [overflow-wrap:anywhere]">
                           {draft.areaIds && draft.areaIds.length > 0
                             ? `${draft.areaIds.length} phường/xã`
                             : 'Chưa phân vùng'}
@@ -552,6 +550,7 @@ export default function StaffModal({ period='CURRENT',
                   </p>
                 </div>
 
+                <div className="grid gap-4 sm:grid-cols-3">
                   <div className="rounded-xl border border-slate-200 bg-amber-50/50 p-4 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
                       {draft.initialRating != null ? 'Điểm ban đầu' : 'Đánh giá trung bình'}
@@ -800,7 +799,7 @@ export default function StaffModal({ period='CURRENT',
           </div>
 
           {/* Footer (Sticky bottom) */}
-          <footer className="sticky bottom-0 z-10 flex justify-end gap-3 border-t border-slate-200 bg-white px-6 py-4">
+          <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-slate-200 bg-white px-4 py-4 sm:px-6">
             <button
               type="button"
               onClick={onClose}

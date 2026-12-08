@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   clearAiConversation,
-  createNewAiConversation,
   getAiConversationMessages,
   getOrCreateAiConversation,
   sendAdminAiMessage,
@@ -15,16 +14,16 @@ const QUICK_CHIPS = [
     prompt: 'Hướng dẫn quy trình duyệt ứng viên và cấp tài khoản nhân viên trên hệ thống?',
   },
   {
-    label: 'Chính sách thưởng phạt',
-    prompt: 'Chính sách thưởng hoàn thành ca và quy tắc phạt quên đơn / vi phạm của nhân viên như thế nào?',
+    label: 'Đơn tạo hôm nay',
+    prompt: 'Hôm nay hệ thống ghi nhận bao nhiêu đơn đặt dịch vụ?',
   },
   {
     label: 'Xử lý đơn có sự cố',
     prompt: 'Khi đơn đặt dịch vụ gặp sự cố hoặc khách yêu cầu hủy đơn và hoàn tiền thì xử lý thế nào?',
   },
   {
-    label: 'Kiểm tra kho tri thức AI',
-    prompt: 'Hệ thống hiện có những dịch vụ và ưu đãi nào trong danh mục và kho tri thức AI?',
+    label: 'Doanh thu tháng này',
+    prompt: 'Doanh thu đã xác nhận tháng này là bao nhiêu?',
   },
 ]
 
@@ -32,8 +31,51 @@ const WELCOME_MESSAGE: AiChatMessage = {
   id: 'welcome-msg',
   role: 'ASSISTANT',
   content:
-    'Xin chào Quản trị viên! Mình là **Trợ lý AI CleanMaster** (kết nối Ollama + RAG).\n\nBạn có thể hỏi mình về danh mục dịch vụ, ưu đãi, chính sách vận hành hoặc chọn nhanh một gợi ý bên dưới.',
+    'Mình có thể tra cứu dữ liệu đang lưu và hướng dẫn thao tác trên cổng quản trị. Bạn có thể hỏi **đơn #123 đang ở trạng thái nào**, **doanh thu tháng này bao nhiêu** hoặc **duyet rut tien o dau**.',
   createdAt: new Date().toISOString(),
+}
+
+const EDGE_MARGIN = 12
+const DEFAULT_MARGIN = 20
+const CHAT_GAP = 12
+const CHAT_WIDTH = 380
+const CHAT_HEIGHT = 520
+const DRAG_THRESHOLD = 5
+
+type Point = { x: number; y: number }
+type Size = { width: number; height: number }
+
+function clampToViewport(value: number, available: number) {
+  return Math.max(EDGE_MARGIN, Math.min(value, available - EDGE_MARGIN))
+}
+
+function chatPlacement(anchor: Point, button: Size, viewport: Size) {
+  const width = Math.min(CHAT_WIDTH, viewport.width - EDGE_MARGIN * 2)
+  const above = anchor.y - CHAT_GAP - EDGE_MARGIN
+  const below = viewport.height - anchor.y - button.height - CHAT_GAP - EDGE_MARGIN
+  const left = anchor.x - CHAT_GAP - EDGE_MARGIN
+  const right = viewport.width - anchor.x - button.width - CHAT_GAP - EDGE_MARGIN
+
+  if (Math.max(above, below) < CHAT_HEIGHT && Math.max(left, right) >= width) {
+    const height = Math.min(CHAT_HEIGHT, viewport.height - EDGE_MARGIN * 2)
+    return {
+      width,
+      height,
+      left: right > left ? button.width + CHAT_GAP : -width - CHAT_GAP,
+      top: clampToViewport(anchor.y + (button.height - height) / 2, viewport.height - height) - anchor.y,
+    }
+  }
+
+  const opensAbove = above >= below
+  const height = Math.min(CHAT_HEIGHT, opensAbove ? above : below)
+  const alignRight = anchor.x + button.width / 2 >= viewport.width / 2
+  const alignedX = alignRight ? anchor.x + button.width - width : anchor.x
+  return {
+    width,
+    height,
+    left: clampToViewport(alignedX, viewport.width - width) - anchor.x,
+    top: opensAbove ? -height - CHAT_GAP : button.height + CHAT_GAP,
+  }
 }
 
 function renderFormattedContent(text: string) {
@@ -60,14 +102,42 @@ function renderFormattedContent(text: string) {
 export default function AdminAiAssistant() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [position, setPosition] = useState<Point | null>(null)
+  const [layout, setLayout] = useState<{ button: Size; viewport: Size } | null>(null)
+  const launcherRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{ pointerId: number; start: Point; origin: Point } | null>(null)
+  const draggedRef = useRef(false)
   const [conversationId, setConversationId] = useState<number | null>(null)
   const [messages, setMessages] = useState<AiChatMessage[]>([WELCOME_MESSAGE])
   const [input, setInput] = useState('')
   const [thinking, setThinking] = useState(false)
   const [initializing, setInitializing] = useState(false)
+  const [error, setError] = useState('')
   const initializedRef = useRef(false)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
+
+  useLayoutEffect(() => {
+    const launcher = launcherRef.current
+    if (!launcher) return
+
+    const measure = () => {
+      const { clientWidth, clientHeight } = document.documentElement
+      setLayout({
+        button: { width: launcher.offsetWidth, height: launcher.offsetHeight },
+        viewport: { width: clientWidth, height: clientHeight },
+      })
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(launcher)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
 
   // Tự cuộn xuống tin nhắn mới nhất
   useEffect(() => {
@@ -78,7 +148,7 @@ export default function AdminAiAssistant() {
   // Focus ô nhập khi mở khung chat
   useEffect(() => {
     if (open) {
-      const timer = window.setTimeout(() => inputRef.current?.focus(), 60)
+      const timer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60)
       return () => window.clearTimeout(timer)
     }
   }, [open])
@@ -86,22 +156,21 @@ export default function AdminAiAssistant() {
   // Khởi tạo / nạp lịch sử hội thoại lần đầu mở widget
   useEffect(() => {
     if (!open || initializedRef.current) return
-    initializedRef.current = true
     let active = true
     setInitializing(true)
+    setError('')
 
     void (async () => {
       try {
         const id = await getOrCreateAiConversation()
         if (!active) return
-        setConversationId(id)
         const history = await getAiConversationMessages(id)
         if (!active) return
-        if (history.length > 0) {
-          setMessages([WELCOME_MESSAGE, ...history])
-        }
-      } catch {
-        // Nếu Backend chưa mở quyền ADMIN hoặc Ollama chưa bật, giữ nguyên lời chào mặc định
+        initializedRef.current = true
+        setConversationId(id)
+        setMessages([WELCOME_MESSAGE, ...history])
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : 'Chưa tải được hội thoại.')
       } finally {
         if (active) setInitializing(false)
       }
@@ -114,7 +183,7 @@ export default function AdminAiAssistant() {
 
   const handleSend = async (promptText?: string) => {
     const text = (promptText ?? input).trim()
-    if (!text || thinking) return
+    if (!text || thinking || initializing) return
 
     const userMessage: AiChatMessage = {
       id: `user-${Date.now()}`,
@@ -126,13 +195,17 @@ export default function AdminAiAssistant() {
     setMessages((prev) => [...prev, userMessage])
     if (!promptText) setInput('')
     setThinking(true)
+    setError('')
 
     try {
-      const result = await sendAdminAiMessage(conversationId, text)
-      if (result.conversationId) {
-        setConversationId(result.conversationId)
-      }
-      setMessages((prev) => [...prev, result.reply])
+      const id = conversationId ?? await getOrCreateAiConversation()
+      setConversationId(id)
+      const reply = await sendAdminAiMessage(id, text)
+      setMessages((prev) => [...prev, reply])
+    } catch (cause) {
+      setMessages((prev) => prev.filter(message => message.id !== userMessage.id))
+      if (!promptText) setInput(text)
+      setError(cause instanceof Error ? cause.message : 'Chưa gửi được câu hỏi.')
     } finally {
       setThinking(false)
     }
@@ -151,35 +224,76 @@ export default function AdminAiAssistant() {
   }
 
   const handleResetConversation = async () => {
-    if (thinking) return
-    setMessages([WELCOME_MESSAGE])
-    setInput('')
-    if (!conversationId) return
+    if (thinking || initializing) return
+    setThinking(true)
+    setError('')
     try {
-      await clearAiConversation(conversationId)
-    } catch {
-      try {
-        const newId = await createNewAiConversation()
-        setConversationId(newId)
-      } catch {
-        // Ignore if offline
-      }
+      if (conversationId) await clearAiConversation(conversationId)
+      setConversationId(null)
+      setMessages([WELCOME_MESSAGE])
+      setInput('')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Chưa xóa được hội thoại.')
+    } finally {
+      setThinking(false)
     }
   }
 
-  const showQuickChips = messages.length <= 1 && !thinking
+  const showQuickChips = messages.length <= 1 && !thinking && !initializing
+  const anchor = layout && {
+    x: clampToViewport(position?.x ?? DEFAULT_MARGIN,
+      layout.viewport.width - layout.button.width),
+    y: clampToViewport(position?.y ?? layout.viewport.height - layout.button.height - DEFAULT_MARGIN,
+      layout.viewport.height - layout.button.height),
+  }
+
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!anchor || !event.isPrimary || event.button !== 0) return
+
+    draggedRef.current = false
+    dragRef.current = {
+      pointerId: event.pointerId,
+      start: { x: event.clientX, y: event.clientY },
+      origin: anchor,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!layout || drag?.pointerId !== event.pointerId) return
+
+    const dx = event.clientX - drag.start.x
+    const dy = event.clientY - drag.start.y
+    if (!draggedRef.current && Math.hypot(dx, dy) < DRAG_THRESHOLD) return
+
+    draggedRef.current = true
+    setPosition({
+      x: clampToViewport(drag.origin.x + dx, layout.viewport.width - layout.button.width),
+      y: clampToViewport(drag.origin.y + dy, layout.viewport.height - layout.button.height),
+    })
+  }
+
+  const endDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null
+  }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div
+      ref={launcherRef}
+      className="fixed z-50 w-max"
+      style={anchor ? { left: anchor.x, top: anchor.y } : { bottom: DEFAULT_MARGIN, left: DEFAULT_MARGIN }}
+    >
       {/* Chat Popover Panel */}
-      {open && (
+      {open && anchor && layout && (
         <section
           role="dialog"
           aria-label="Trợ lý AI Quản trị CleanMaster"
-          className="mb-3 flex h-[520px] max-h-[calc(100vh-6rem)] w-[380px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          className="absolute flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          style={chatPlacement(anchor, layout.button, layout.viewport)}
         >
           {/* Header */}
-          <header className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3.5 text-white">
+          <header className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3.5 text-white">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-xs font-bold text-white shadow-xs">
                 AI
@@ -189,9 +303,6 @@ export default function AdminAiAssistant() {
                   <h2 className="text-sm font-bold leading-tight">
                     Trợ lý AI Quản trị
                   </h2>
-                  <span className="inline-flex items-center rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                    Ollama · RAG
-                  </span>
                 </div>
                 <p className="text-[11px] text-slate-400">
                   Tra cứu nghiệp vụ & điều hướng nhanh
@@ -202,7 +313,7 @@ export default function AdminAiAssistant() {
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                disabled={thinking}
+                disabled={thinking || initializing}
                 onClick={() => void handleResetConversation()}
                 title="Làm mới hội thoại"
                 aria-label="Làm mới hội thoại"
@@ -335,12 +446,14 @@ export default function AdminAiAssistant() {
           {/* Input Footer */}
           <form
             onSubmit={handleFormSubmit}
-            className="border-t border-slate-200 bg-white p-3"
+            className="shrink-0 border-t border-slate-200 bg-white p-3"
           >
+            {error && <p role="alert" className="mb-2 text-xs text-rose-700">{error}</p>}
             <div className="flex items-end gap-2">
               <textarea
                 ref={inputRef}
                 rows={1}
+                maxLength={2000}
                 value={input}
                 disabled={thinking}
                 onChange={(e) => setInput(e.target.value)}
@@ -350,7 +463,7 @@ export default function AdminAiAssistant() {
               />
               <button
                 type="submit"
-                disabled={thinking || !input.trim()}
+                disabled={thinking || initializing || !input.trim()}
                 aria-label="Gửi tin nhắn"
                 className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-2xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
               >
@@ -376,10 +489,17 @@ export default function AdminAiAssistant() {
       {/* Floating Toggle Button */}
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        onClick={(event) => {
+          if (event.detail === 0 || !draggedRef.current) setOpen((prev) => !prev)
+        }}
         aria-expanded={open}
         aria-label={open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI Quản trị'}
-        className={`group flex h-13 items-center gap-2.5 rounded-full px-4 text-white shadow-lg transition-all duration-200 hover:shadow-xl active:scale-95 ${
+        className={`group flex h-13 touch-none cursor-grab select-none items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-white shadow-lg transition-all duration-200 hover:shadow-xl active:cursor-grabbing active:scale-95 ${
           open
             ? 'bg-slate-800 hover:bg-slate-900'
             : 'bg-slate-900 ring-2 ring-emerald-500/30 hover:bg-emerald-700'

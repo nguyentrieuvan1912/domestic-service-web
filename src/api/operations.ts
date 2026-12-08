@@ -48,6 +48,7 @@ export interface BackendBooking {
   startsAt: string; endsAt: string; createdAt: string; packagePrice: number; addOnsTotal: number; totalAmount: number; discountAmount: number;
   service: { configuration?: Record<string,unknown>; configurationLabels?:Record<string,string>; answerLabels?: Record<string,string>; name?: string; serviceName?: string; answers?: Record<string, unknown> }; address: { recipientName?: string; recipientPhone?: string; receiverName?: string; receiverPhone?: string; fullAddress?: string; detailAddress?: string; district?: string; ward?: string };
   staffResponseDeadline?: string; staffWaitState?: string; staffWaitRound?: number;
+  cancelledAt?: string; cancelledBy?: string; cancelledById?: number;
   assignments: { staffId: number; status: string }[]; settlementStatus?: string; paymentStatus: string; paymentMethod: string; cancellationReason?: string;
 }
 export const bookingStatus = (status: string): Booking['status'] => status === 'AWAITING_PAYMENT' ? 'AWAITING_PAYMENT' : status === 'STAFF_ASSIGNED' ? 'WAITING_STAFF' : status === 'IN_PROGRESS' ? 'IN_PROGRESS' : status === 'COMPLETED' ? 'COMPLETED' : ['CANCELLED', 'REFUNDING', 'REFUNDED', 'ABSENT', 'REJECTED', 'NO_STAFF_FOUND'].includes(status) ? 'CANCELLED' : ['CONFIRMED', 'ACCEPTED'].includes(status) ? 'MATCHED' : 'SEARCHING'
@@ -55,10 +56,20 @@ export const dateTime = (date: string) => new Date(date).toLocaleString('vi-VN',
 export async function getAdminBookings(): Promise<Booking[]> {
   const [records, people] = await Promise.all([adminRequest<BackendBooking[]>('booking', '/bookings'), getStaff()])
   return records.map(x => {
+    const dynamicDetails = Object.fromEntries(Object.entries({ ...x.service.answers, ...x.service.configuration }).map(([key, value]) => [
+      x.service.answerLabels?.[key] || x.service.configurationLabels?.[key] || key,
+      typeof value === 'boolean' ? (value ? 'Có' : 'Không') : String(value),
+    ]))
     const assigned = x.assignments.find(a => ['ACCEPTED', 'COMPLETED'].includes(a.status)) || (x.mode === 'MODE_A' ? x.assignments.at(-1) : undefined); const staff = people.find(s => s.id === String(assigned?.staffId))
-    return { id: String(x.id), bookingCode: x.bookingCode, customerId: x.customerId != null ? String(x.customerId) : undefined, customerName: x.address.recipientName || x.address.receiverName || '', customerPhone: x.address.recipientPhone || x.address.receiverPhone || '', address: x.address.fullAddress || x.address.detailAddress || '', district: x.address.district || x.address.ward || '', serviceId: String(x.serviceId), serviceName: x.service.name || x.service.serviceName || '',
+    const assignedStaff = [...new Set(x.assignments
+      .filter(({ status }) => ['ACCEPTED', 'COMPLETED', 'CANCELLED'].includes(status))
+      .map(({ staffId }) => String(staffId)))]
+      .map(id => ({ id, name: people.find(person => person.id === id)?.fullName || `Nhân viên #${id}` }))
+    return { id: String(x.id), assignedStaff, bookingCode: x.bookingCode, customerId: x.customerId != null ? String(x.customerId) : undefined, customerName: x.address.recipientName || x.address.receiverName || '', customerPhone: x.address.recipientPhone || x.address.receiverPhone || '', address: x.address.fullAddress || x.address.detailAddress || '', district: x.address.district || x.address.ward || '', serviceId: String(x.serviceId), serviceName: x.service.name || x.service.serviceName || '',
       bookingDate: new Date(x.startsAt).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}), bookingTime: `${new Date(x.startsAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone:'Asia/Ho_Chi_Minh' })} - ${new Date(x.endsAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`, status: bookingStatus(x.status), rawStatus: x.status, dispatchMode: x.mode === 'MODE_A' ? 'MANUAL' : 'AUTO',
-      staffId: staff?.id, staffName: staff?.fullName, staffPhone: staff?.phone, subtotal: x.packagePrice + x.addOnsTotal, platformFee: 0, discount: x.discountAmount, totalAmount: x.totalAmount, paymentMethod: x.paymentMethod, settlementStatus: x.settlementStatus, paymentStatus: x.paymentStatus === 'PAID' ? 'PAID' : x.paymentStatus === 'REFUNDED' ? 'REFUNDED' : 'UNPAID', dynamicDetails: Object.fromEntries(Object.entries({...x.service.answers,...x.service.configuration}).map(([key, value]) => [x.service.answerLabels?.[key] || x.service.configurationLabels?.[key] || key, String(value)])), createdAt: dateTime(x.createdAt), staffResponseDeadline: x.staffResponseDeadline, staffWaitState: x.staffWaitState, staffWaitRound: x.staffWaitRound, cancelReason: x.cancellationReason }
+      staffId: staff?.id, staffName: staff?.fullName, staffPhone: staff?.phone, subtotal: x.packagePrice + x.addOnsTotal, platformFee: 0, discount: x.discountAmount, totalAmount: x.totalAmount, paymentMethod: x.paymentMethod, settlementStatus: x.settlementStatus, paymentStatus: x.paymentStatus === 'PAID' ? 'PAID' : x.paymentStatus === 'REFUNDED' ? 'REFUNDED' : 'UNPAID', dynamicDetails, createdAt: dateTime(x.createdAt), staffResponseDeadline: x.staffResponseDeadline, staffWaitState: x.staffWaitState, staffWaitRound: x.staffWaitRound, cancelReason: x.cancellationReason,
+      cancelledAt: x.cancelledAt, cancelledBy: x.cancelledBy, cancelledById: x.cancelledById,
+      cancelledByName: x.cancelledBy === 'STAFF' ? people.find(person => person.id === String(x.cancelledById))?.fullName : undefined }
   })
 }
 export async function cancelAdminBooking(item: Booking) { await adminRequest('booking', `/bookings/${item.id}/cancel`, 'POST', { reason: item.cancelReason || 'Admin hủy đơn' }) }

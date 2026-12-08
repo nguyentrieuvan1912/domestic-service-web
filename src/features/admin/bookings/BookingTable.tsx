@@ -28,7 +28,11 @@ export default function BookingTable({ bookings, onSelectBooking }: BookingTable
         </thead>
         <tbody className="divide-y divide-slate-100">
           {bookings.map((booking) => (
-            <tr key={booking.id} className="transition hover:bg-slate-50/80">
+            <tr
+              key={booking.id}
+              onClick={() => onSelectBooking(booking)}
+              className="cursor-pointer transition hover:bg-slate-50/80 focus-within:bg-slate-50/80"
+            >
               {/* Mã đơn */}
               <td className="px-4 py-3.5 font-extrabold text-slate-800 font-mono text-xs whitespace-nowrap">
                 {booking.id}
@@ -105,7 +109,11 @@ export default function BookingTable({ bookings, onSelectBooking }: BookingTable
               <td className="px-4 py-3.5 text-right whitespace-nowrap w-24">
                 <button
                   type="button"
-                  onClick={() => onSelectBooking(booking)}
+                  aria-label={`Xem chi tiết đơn ${booking.bookingCode || booking.id}`}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onSelectBooking(booking)
+                  }}
                   className="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
                 >
                   Chi tiết
