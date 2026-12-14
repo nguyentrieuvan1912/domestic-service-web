@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import GuestLayout from './components/common/GuestLayout'
 import AdminPrivateRoute from './components/admin/AdminPrivateRoute'
+import CustomerAccount from './pages/Customer/CustomerAccount'
 import AdminLayout from './layouts/AdminLayout'
 import AdminDashboard from './pages/Admin/Dashboard'
 import AdminLogin from './pages/Admin/Login'
@@ -39,6 +40,10 @@ function App() {
       <Routes>
         <Route element={<GuestLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/account" element={<CustomerAccount screen="assistant" />} />
+          <Route path="/account/orders" element={<CustomerAccount screen="orders" />} />
+          <Route path="/account/orders/:bookingId/payment" element={<CustomerAccount screen="payment" />} />
+          <Route path="/account/rebook/:sourceId" element={<CustomerAccount screen="rebook" />} />
           <Route path="/about" element={<About />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogDetail />} />

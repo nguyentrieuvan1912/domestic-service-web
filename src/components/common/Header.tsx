@@ -9,6 +9,7 @@ type NavigationItem = {
 }
 
 const navigationItems: NavigationItem[] = [
+  { label: 'Tài khoản', to: '/account' },
   { label: 'Giới thiệu', to: '/about' },
   {
     label: 'Dịch vụ',
