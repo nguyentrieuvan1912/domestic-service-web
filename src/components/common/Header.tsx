@@ -12,7 +12,7 @@ const navigationItems: NavigationItem[] = [
   {
     label: 'Dịch vụ',
     children: [
-      { label: 'Dọn dẹp theo ca', to: '/services/one-off' },
+      { label: 'Vệ sinh nhà theo giờ', to: '/services/one-off' },
       { label: 'Dọn dẹp định kỳ', to: '/services/recurring' },
       { label: 'Tổng vệ sinh', to: '/services/deep-cleaning' },
       { label: 'Dịch vụ bổ sung', to: '/services/add-ons' },
