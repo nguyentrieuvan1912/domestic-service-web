@@ -94,7 +94,7 @@ function bookingSteps(serviceName: string): BookingStep[] {
 
 const packageDefinitions: ServicePackage[] = [
   {
-    id: 'package-one-off', slug: 'one-off', code: 'ONE_OFF_STANDARD', name: 'Dọn dẹp theo ca',
+    id: 'package-one-off', slug: 'one-off', code: 'UI-srv-001', name: 'Vệ sinh nhà theo giờ',
     description: 'Linh hoạt theo nhu cầu, phù hợp cho những ngày cần nhà cửa gọn gàng thật nhanh.', suitableFor: 'Gia đình cần hỗ trợ dọn dẹp theo từng lần', duration: '2 - 4 giờ', areaRange: 'Căn hộ, nhà phố dưới 150 m²',
     imageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85', bannerImage: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1800&q=85', active: true, addOnIds: addOns.map((addOn) => addOn.id), benefits: commonBenefits, scopeOfWork: commonAreas,
     pricing: [
