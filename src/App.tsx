@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import GuestLayout from './components/common/GuestLayout'
 import AdminPrivateRoute from './components/admin/AdminPrivateRoute'
 import CustomerAccount from './pages/Customer/CustomerAccount'
@@ -34,9 +34,29 @@ import AdminReviews from './pages/Admin/Reviews'
 import AdminAnalytics from './pages/Admin/Analytics'
 import AdminDiscipline from './pages/Admin/Discipline'
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView()
+        return
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+  }, [pathname, hash])
+
+  return null
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route element={<GuestLayout />}>
           <Route path="/" element={<Home />} />
@@ -81,6 +101,8 @@ function App() {
             <Route path="discipline" element={<AdminDiscipline />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
