@@ -11,6 +11,33 @@ export interface StaffViolation {
   penalty: string
 }
 
+export interface StaffScheduleInterval {
+  startsAt: string
+  endsAt: string
+}
+
+export interface StaffScheduleDay {
+  date: string
+  intervals: StaffScheduleInterval[]
+}
+
+export interface StaffScheduleBooking {
+  id: number
+  bookingCode: string
+  startsAt: string
+  endsAt: string
+  district?: string | null
+  status: string
+}
+
+export interface StaffSchedule {
+  days: StaffScheduleDay[]
+  registeredWeekStarts: string[]
+  matchNotifications: boolean
+  updatedAt?: string
+  bookings: StaffScheduleBooking[]
+}
+
 export interface Staff {
   dateOfBirth?: string
   birthYear?: number
@@ -37,6 +64,7 @@ export interface Staff {
   skillIds: string[]
   areaIds: string[]
   scheduleRevision?: number
+  schedule?: StaffSchedule
   violations: StaffViolation[]
 }
 

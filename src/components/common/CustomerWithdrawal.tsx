@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 
 type Options = {
   minimum: number; maximum: number; lookupAvailable: boolean;
+  automatic?: boolean; requiresAdminApproval?: boolean; message?: string;
   banks: { bin: string; shortName: string; name: string }[];
 }
 type Proof = { id: number; accountHolder: string }
 type Withdrawal = {
   id: number; amount: number; status: string; accountHolder: string; accountLast4: string;
-  payoutMessage?: string; rejectionReason?: string;
+  automaticRequested?: boolean; payoutStatus?: string; payoutMessage?: string; rejectionReason?: string;
 }
 type Api = <T>(path: string, method?: string, body?: unknown) => Promise<T>
 const path = '/customer/me/withdrawals'
@@ -84,12 +85,14 @@ export default function CustomerWithdrawal({ api, available, onChange }: {
       throw new Error(`Nhập số tiền từ ${money(options.minimum)} đến ${money(options.maximum)}.`)
     if (request.current?.amount !== value || request.current.proof !== proof.id)
       request.current = { amount: value, proof: proof.id, key: crypto.randomUUID() }
-    const saved = await api<{ id: number }>(path, 'POST', { amount: value, bankProofId: proof.id, requestKey: request.current.key })
+    const saved = await api<{ id: number; status?: string; automatic?: boolean }>(path, 'POST', { amount: value, bankProofId: proof.id, requestKey: request.current.key })
     if (!active.current) return
     request.current = null
     setAmount('')
     setProof(null)
-    setNotice(`Đã lưu yêu cầu #${saved.id}. Bạn có thể theo dõi trạng thái bên dưới.`)
+    setNotice(saved.automatic || options.automatic
+      ? `Đã tạo lệnh rút tự động #${saved.id}. Hệ thống đang kiểm tra và chuyển tiền qua payOS.`
+      : `Đã lưu yêu cầu #${saved.id}. Bạn có thể theo dõi trạng thái bên dưới.`)
     await refreshAfterSave()
   })
   const cancel = (id: number) => run(async () => {
@@ -102,7 +105,9 @@ export default function CustomerWithdrawal({ api, available, onChange }: {
   return <section id="wallet-withdrawal" className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
     <div>
       <h3 className="font-bold text-slate-900">Rút tiền về ngân hàng</h3>
-      <p className="mt-1 text-xs text-slate-600">Số dư khả dụng {money(available)}. Yêu cầu cần được duyệt trước khi chuyển tiền.</p>
+      <p className="mt-1 text-xs text-slate-600">
+        Số dư khả dụng {money(available)}. {options?.message || 'Yêu cầu rút được kiểm tra và chuyển tiền tự động qua payOS.'}
+      </p>
     </div>
     {options && <form className="space-y-3" onSubmit={event => { event.preventDefault(); void submit() }}>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -125,7 +130,7 @@ export default function CustomerWithdrawal({ api, available, onChange }: {
         <input className={input} value={amount} inputMode="numeric" maxLength={12} disabled={busy}
           placeholder={`Từ ${money(options.minimum)}`} onChange={event => setAmount(event.target.value.replace(/\D/g, ''))} />
       </label>
-      <button type="submit" className={button} disabled={busy || !proof || !amount}>{busy ? 'Đang xử lý…' : 'Gửi yêu cầu rút tiền'}</button>
+      <button type="submit" className={button} disabled={busy || !proof || !amount}>{busy ? 'Đang xử lý…' : options.automatic ? 'Rút tiền tự động' : 'Gửi yêu cầu rút tiền'}</button>
     </form>}
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     {notice && <p role="status" className="text-sm text-emerald-800">{notice}</p>}
@@ -135,7 +140,7 @@ export default function CustomerWithdrawal({ api, available, onChange }: {
       <p className="font-semibold">#{item.id} · {money(item.amount)} · {statuses[item.status] || item.status}</p>
       <p className="text-slate-600">{item.accountHolder} · ••••{item.accountLast4}</p>
       {(item.payoutMessage || item.rejectionReason) && <p className="text-slate-600">{item.payoutMessage || item.rejectionReason}</p>}
-      {item.status === 'PENDING' && <button type="button" disabled={busy}
+      {(item.status === 'PENDING' || (item.status === 'APPROVED' && item.automaticRequested && !item.payoutStatus)) && <button type="button" disabled={busy}
         onClick={() => void cancel(item.id)} className="py-1 font-semibold text-red-700 disabled:opacity-50">Hủy yêu cầu</button>}
     </div>)}
   </section>

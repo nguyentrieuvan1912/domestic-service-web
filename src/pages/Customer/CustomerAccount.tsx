@@ -41,6 +41,7 @@ const addressName = (address: Address) => address.fullAddress || [address.detail
 function CustomerLogin() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
@@ -55,7 +56,29 @@ function CustomerLogin() {
     <h1 className="text-2xl font-bold">Đăng nhập khách hàng</h1>
     <p className="text-slate-600">Dùng tài khoản CleanMaster của bạn để hỏi trợ lý và quản lý đơn hàng.</p>
     <label className="block space-y-1">Email hoặc số điện thoại<input className={input} name="identifier" autoComplete="username" required /></label>
-    <label className="block space-y-1">Mật khẩu<input className={input} name="password" type="password" autoComplete="current-password" required /></label>
+    <label className="block space-y-1">
+      Mật khẩu
+      <div className="relative">
+        <input className={`${input} pr-10`} name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required />
+        <button
+          type="button"
+          aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          onClick={() => setShowPassword(prev => !prev)}
+          className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+        >
+          {showPassword ? (
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.2 6.2C3.6 8.1 2 12 2 12s4 7 10 7a10.6 10.6 0 0 0 4.8-1.1" />
+            </svg>
+          ) : (
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </label>
     {error && <p role="alert" className="text-red-700">{error}</p>}
     <button className={button} disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
   </form>

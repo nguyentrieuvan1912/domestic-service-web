@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { getAdminPromotions, saveAdminPromotion } from '../../api/operations'
+import { getAdminCatalog, getAdminPromotions, saveAdminPromotion } from '../../api/operations'
 import AdminPagination from '../../components/admin/AdminPagination'
 import { TableSkeleton } from '../../components/admin/AdminSkeleton'
 import { useAdminToast } from '../../components/admin/AdminToast'
@@ -7,8 +7,10 @@ import ResourceStatus from '../../components/admin/ResourceStatus'
 import type { Promotion } from '../../data/mockAdminPromotions'
 import PromotionModal from '../../features/admin/promotions/PromotionModal'
 import PromotionTable from '../../features/admin/promotions/PromotionTable'
+import HomeBannersPanel from '../../features/admin/services/HomeBannersPanel'
 import { useAdminResource } from '../../hooks/useAdminResource'
 
+type SectionTab = 'vouchers' | 'banners'
 type FilterTab = 'ALL' | 'ACTIVE' | 'SCHEDULED' | 'EXPIRED_DISABLED'
 
 const PAGE_SIZE = 12
@@ -22,8 +24,15 @@ const filterTabs: { id: FilterTab; label: string }[] = [
 
 export default function AdminPromotions() {
   const toast = useAdminToast()
+  const [section, setSection] = useState<SectionTab>('vouchers')
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL')
   const resource = useAdminResource(getAdminPromotions, [] as Promotion[])
+  const catalogResource = useAdminResource(getAdminCatalog, {
+    categories: [],
+    services: [],
+    packages: [],
+    addOns: [],
+  })
   const { data: promotions, setData: setPromotions } = resource
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -108,25 +117,58 @@ export default function AdminPromotions() {
             Quản trị Tiếp thị & Chiêu thị
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Quản lý khuyến mãi
+            Quản lý khuyến mãi & Banner
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            Tạo mã voucher giảm giá, thiết lập hạn sử dụng và theo dõi số lượt sử dụng của khách hàng.
+            Tạo mã voucher giảm giá và quản lý banner quảng cáo theo mùa sự kiện hiển thị trên ứng dụng.
           </p>
         </div>
-        <div>
-          <button
-            type="button"
-            onClick={handleOpenNewModal}
-            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
-          >
-            + Tạo mã khuyến mãi
-          </button>
-        </div>
+        {section === 'vouchers' && (
+          <div>
+            <button
+              type="button"
+              onClick={handleOpenNewModal}
+              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
+            >
+              + Tạo mã khuyến mãi
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Filter Tabs & Search Container */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+      {/* Primary Section Switcher: Vouchers vs Promotional Banners */}
+      <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setSection('vouchers')}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            section === 'vouchers'
+              ? 'bg-emerald-600 text-white shadow-2xs'
+              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+          }`}
+        >
+          Mã giảm giá ({promotions.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection('banners')}
+          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            section === 'banners'
+              ? 'bg-emerald-600 text-white shadow-2xs'
+              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+          }`}
+        >
+          Banner quảng cáo
+        </button>
+      </div>
+
+      {section === 'banners' ? (
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+          <HomeBannersPanel services={catalogResource.data.services} />
+        </section>
+      ) : (
+        /* Filter Tabs & Search Container */
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
         <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           {/* Status Filter Tabs */}
           <div className="flex gap-1 overflow-x-auto">
@@ -201,6 +243,7 @@ export default function AdminPromotions() {
           </>
         )}
       </section>
+      )}
 
       {/* Slide-over Modal */}
       {isModalOpen && (

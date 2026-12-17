@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { getAdminCatalog } from '../../api/operations'
 import AdminPagination from '../../components/admin/AdminPagination'
 import { TableSkeleton } from '../../components/admin/AdminSkeleton'
 import { useAdminToast } from '../../components/admin/AdminToast'
-import StaffProvisionDialog from '../../components/admin/StaffProvisionDialog'
 import type { Service } from '../../data/mockAdminServices'
 import type { Staff, StaffStatus } from '../../data/mockAdminStaff'
 import StaffModal from '../../features/admin/staff/StaffModal'
+import StaffSchedulePanel from '../../features/admin/staff/StaffSchedulePanel'
 import StaffTable from '../../features/admin/staff/StaffTable'
 import { useAdminRefresh } from '../../hooks/useAdminRefresh'
 import { getAdminStaffList, saveAdminStaff } from '../../services/admin/staff.service'
 
-type StaffTab = StaffStatus
+type StaffTab = StaffStatus | 'SCHEDULE'
 
 const PAGE_SIZE = 12
 
@@ -20,6 +20,7 @@ const tabs: { id: StaffTab; label: string }[] = [
   { id: 'ACTIVE', label: 'Đang hoạt động' },
   { id: 'INACTIVE', label: 'Tạm ngưng' },
   { id: 'LOCKED', label: 'Bị khóa / Hạn chế' },
+  { id: 'SCHEDULE', label: 'Lịch làm việc' },
 ]
 
 const legacyAreaLabels: Record<string, string> = {
@@ -37,7 +38,6 @@ function formatAreaLabel(areaId: string): string {
 
 export default function AdminStaff() {
   const toast = useAdminToast()
-  const [provisionOpen, setProvisionOpen] = useState(false)
   const [filterMonth, setFilterMonth] = useState('CURRENT')
   const [activeTab, setActiveTab] = useState<StaffTab>('ACTIVE')
   const [staffList, setStaffList] = useState<Staff[]>([])
@@ -45,7 +45,6 @@ export default function AdminStaff() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const focusStaffId = params.get('staffId')
   const focusedStaff = useRef<string | null>(null)
@@ -110,10 +109,23 @@ export default function AdminStaff() {
       .sort((a, b) => a.label.localeCompare(b.label, 'vi'))
   }, [staffList])
 
+  const todayIso = useMemo(
+    () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }),
+    []
+  )
+
+  const scheduledTodayCount = useMemo(() => {
+    return staffList.filter(
+      (member) =>
+        member.status === 'ACTIVE' &&
+        (member.schedule?.days?.find((d) => d.date === todayIso)?.intervals?.length ?? 0) > 0
+    ).length
+  }, [staffList, todayIso])
+
   const visibleStaff = useMemo(() => {
     return staffList
       .filter((member) => {
-        const matchesTab = member.status === activeTab
+        const matchesTab = activeTab === 'SCHEDULE' ? member.status === 'ACTIVE' : member.status === activeTab
         const query = search.trim().toLowerCase()
         const matchesSearch =
           !query ||
@@ -156,10 +168,6 @@ export default function AdminStaff() {
     }
   }
 
-  const handleOpenNewModal = () => {
-    navigate('/admin/candidates')
-  }
-
   const handleOpenEditModal = (member: Staff) => {
     setEditingStaff(member)
     setIsModalOpen(true)
@@ -167,16 +175,6 @@ export default function AdminStaff() {
 
   return (
     <div className="space-y-6">
-      {provisionOpen && (
-        <StaffProvisionDialog
-          close={() => setProvisionOpen(false)}
-          saved={() => {
-            setAttempt((x) => x + 1)
-            toast.success('Đã cấp tài khoản nhân viên mới và gửi thông tin đăng nhập qua email.')
-          }}
-        />
-      )}
-
       {error && (
         <div
           role="alert"
@@ -209,34 +207,19 @@ export default function AdminStaff() {
             Quản lý trạng thái, cấp bậc lương, kỹ năng chuyên môn, vùng hoạt động, đánh giá KPI và thưởng nhân viên xuất sắc.
           </p>
         </div>
-
-        {/* Grouped Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setProvisionOpen(true)}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-400 hover:bg-slate-50"
-          >
-            Cấp tài khoản sau tuyển dụng trực tiếp
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenNewModal}
-            className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
-          >
-            + Cấp tài khoản từ ứng viên đã duyệt
-          </button>
-        </div>
       </div>
 
       {/* Filter Tabs & Search Bar Container */}
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
         {/* Row 1: Status Tabs & Search Input */}
         <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          {/* 3 Status Filter Tabs */}
+          {/* Status & Schedule Tabs */}
           <div className="flex gap-1 overflow-x-auto">
             {tabs.map((tab) => {
-              const count = staffList.filter((member) => member.status === tab.id).length
+              const count =
+                tab.id === 'SCHEDULE'
+                  ? scheduledTodayCount
+                  : staffList.filter((member) => member.status === tab.id).length
               const isActive = activeTab === tab.id
               return (
                 <button
@@ -371,12 +354,18 @@ export default function AdminStaff() {
           </div>
         </div>
 
-        {/* Staff Data Table or Skeleton */}
+        {/* Staff Data Table, Schedule Panel, or Skeleton */}
         {loading ? (
           <div role="status" aria-label="Đang tải nhân viên...">
             <span className="sr-only">Đang tải nhân viên...</span>
             <TableSkeleton rows={6} columns={6} />
           </div>
+        ) : activeTab === 'SCHEDULE' ? (
+          <StaffSchedulePanel
+            staff={visibleStaff}
+            onOpenProfile={handleOpenEditModal}
+            formatAreaLabel={formatAreaLabel}
+          />
         ) : (
           <>
             <StaffTable

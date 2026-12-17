@@ -13,7 +13,7 @@ import { FinanceIcon, FinancePagination } from '../../features/admin/transaction
 import { inputClass, money, secondaryButton } from '../../features/admin/transactions/financeStyles'
 
 type Section = 'transactions' | 'withdrawals' | 'topups' | 'reconciliation' | 'settings'
-const sections: { id: Section; label: string }[] = [{ id: 'transactions', label: 'Lịch sử giao dịch' }, { id: 'withdrawals', label: 'Rút tiền' }, { id: 'topups', label: 'Nạp tiền' }, { id: 'reconciliation', label: 'Đối soát & hóa đơn' }, { id: 'settings', label: 'Thiết lập' }]
+const sections: { id: Section; label: string }[] = [{ id: 'transactions', label: 'Lịch sử giao dịch' }, { id: 'withdrawals', label: 'Rút tiền' }, { id: 'topups', label: 'Nạp tiền' }, { id: 'reconciliation', label: 'Quyết toán & chứng từ' }, { id: 'settings', label: 'Thiết lập' }]
 export default function AdminTransactions() {
   const resource = useAdminResource(getAdminTransactions, [] as Transaction[])
   const [params, setParams] = useSearchParams()

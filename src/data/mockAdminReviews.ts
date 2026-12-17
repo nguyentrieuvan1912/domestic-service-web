@@ -9,6 +9,7 @@ export interface Review {
   serviceName: string
   rating: number
   content: string
+  images?: string[]
   createdAt: string
   status: ReviewStatus
   internalNote?: string

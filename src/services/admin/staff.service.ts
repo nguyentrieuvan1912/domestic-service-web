@@ -1,5 +1,13 @@
 import { http } from '../../api/axiosClient'
-import type { Staff, StaffLevel, StaffStatus, StaffViolation } from '../../data/mockAdminStaff'
+import type {
+  Staff,
+  StaffLevel,
+  StaffSchedule,
+  StaffScheduleBooking,
+  StaffScheduleDay,
+  StaffStatus,
+  StaffViolation,
+} from '../../data/mockAdminStaff'
 
 export interface BackendStaffDto {
   id: number
@@ -24,7 +32,17 @@ export interface BackendStaffDto {
 export interface BackendStaffOperationsDto {
   capabilities?: { id: number; serviceId: number; status: string }[]
   restrictions?: { id: number; type: string; reason: string; startsAt: string; endsAt?: string; status: string }[]
-  availability?: { saved?: { areaIds?: string[]; revision?: number } }
+  availability?: {
+    saved?: {
+      days?: StaffScheduleDay[]
+      registeredWeekStarts?: string[]
+      areaIds?: string[]
+      matchNotifications?: boolean
+      revision?: number
+      updatedAt?: string
+    }
+    bookings?: StaffScheduleBooking[]
+  }
   completedBookings?: number
   cancelledBookings?: number
   averageRating?: number
@@ -131,6 +149,18 @@ export function mapBackendToStaff(
     }
   }
 
+  const schedule: StaffSchedule | undefined = ops?.availability?.saved
+    ? {
+        days: Array.isArray(ops.availability.saved.days) ? ops.availability.saved.days : [],
+        registeredWeekStarts: Array.isArray(ops.availability.saved.registeredWeekStarts)
+          ? ops.availability.saved.registeredWeekStarts
+          : [],
+        matchNotifications: ops.availability.saved.matchNotifications ?? true,
+        updatedAt: ops.availability.saved.updatedAt,
+        bookings: Array.isArray(ops.availability.bookings) ? ops.availability.bookings : [],
+      }
+    : undefined
+
   return {
     id: String(base.id),
     fullName: base.fullName || '',
@@ -150,6 +180,7 @@ export function mapBackendToStaff(
     skillIds,
     areaIds,
     scheduleRevision: ops?.availability?.saved?.revision,
+    schedule,
     violations,
     dateOfBirth: base.dateOfBirth,
     birthYear: base.birthYear,
