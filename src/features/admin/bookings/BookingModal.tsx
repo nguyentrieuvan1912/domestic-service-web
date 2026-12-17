@@ -82,9 +82,12 @@ export default function BookingModal({
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
                 Chi tiết đơn dịch vụ
               </p>
-              <h2 id="booking-modal-title" className="mt-0.5 text-xl font-bold text-slate-950">
-                Mã đơn: {booking.id}
+              <h2 id="booking-modal-title" className="mt-0.5 text-xl font-bold text-slate-950 font-mono">
+                {booking.bookingCode || `Mã đơn #${booking.id}`}
               </h2>
+              {booking.bookingCode && (
+                <p className="text-xs font-medium text-slate-500">ID hệ thống: #{booking.id}</p>
+              )}
             </div>
             <span
               className={`rounded-full border px-3 py-1 text-xs font-bold ${

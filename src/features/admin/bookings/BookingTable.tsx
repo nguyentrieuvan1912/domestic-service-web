@@ -34,8 +34,17 @@ export default function BookingTable({ bookings, onSelectBooking }: BookingTable
               className="cursor-pointer transition hover:bg-slate-50/80 focus-within:bg-slate-50/80"
             >
               {/* Mã đơn */}
-              <td className="px-4 py-3.5 font-extrabold text-slate-800 font-mono text-xs whitespace-nowrap">
-                {booking.id}
+              <td className="px-4 py-3.5 whitespace-nowrap">
+                <div className="font-mono">
+                  <p className="font-extrabold text-slate-800 text-xs leading-tight">
+                    {booking.bookingCode || `#${booking.id}`}
+                  </p>
+                  {booking.bookingCode && (
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-400 leading-tight">
+                      ID #{booking.id}
+                    </p>
+                  )}
+                </div>
               </td>
 
               {/* Khách hàng */}

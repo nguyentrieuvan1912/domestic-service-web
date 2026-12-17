@@ -22,6 +22,7 @@ export default function ReviewModal({
   onSaveReview,
 }: ReviewModalProps) {
   const [draft, setDraft] = useState<Review>(() => ({ ...review }))
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -104,6 +105,31 @@ export default function ReviewModal({
                 </blockquote>
               </div>
 
+              {!!draft.images?.length && (
+                <div>
+                  <p className="text-xs font-medium text-slate-400 mb-2">
+                    Ảnh đính kèm ({draft.images.length}):
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {draft.images.map((url, idx) => (
+                      <button
+                        key={`${url}-${idx}`}
+                        type="button"
+                        onClick={() => setPreviewUrl(url)}
+                        className="h-16 w-16 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 transition hover:opacity-85"
+                        title="Nhấn để xem kích thước đầy đủ"
+                      >
+                        <img
+                          src={url}
+                          alt={`Ảnh đánh giá ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Reference Grid */}
               <div className="grid gap-3 sm:grid-cols-2 text-xs pt-2 border-t border-slate-100">
                 <div>
@@ -183,6 +209,30 @@ export default function ReviewModal({
           </footer>
         </form>
       </section>
+
+      {previewUrl && (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewUrl(null)}
+        >
+          <button
+            type="button"
+            aria-label="Đóng ảnh"
+            onClick={() => setPreviewUrl(null)}
+            className="absolute right-4 top-4 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/25"
+          >
+            Đóng ×
+          </button>
+          <img
+            src={previewUrl}
+            alt="Ảnh đánh giá đầy đủ"
+            className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </>
   )
 }
